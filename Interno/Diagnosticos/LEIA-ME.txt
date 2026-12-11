@@ -1,0 +1,9 @@
+LEONIDA - AUDITORIA DE BASQUETE, FLAMINGOS E DOBROES
+
+1. Extraia em uma pasta separada.
+2. Deixe o jogo em modo historia, com o personagem carregado. Pause e permitido.
+3. Feche o Tracker, mas mantenha o jogo aberto no mesmo processo.
+4. Execute Diagnosticar 3 tabelas.bat. Pressione Enter para a busca dirigida. A opcao A faz uma pesquisa mais demorada em toda a memoria gravavel de larp.exe.
+5. Envie o ZIP Diagnostico_3_tabelas_*.zip produzido na pasta.
+
+Somente leitura de larp.exe. Nao utiliza saves, nao altera dados pessoais, nao marca itens nem modifica a instalacao do Tracker. Nao e uma nova versao do Tracker. Testado em Linux com reconstrucoes de registros de uma captura real anterior e uma duplicata simulada; execucao no Windows ainda nao verificada.

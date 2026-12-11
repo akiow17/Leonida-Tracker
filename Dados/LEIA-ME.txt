@@ -1,0 +1,4 @@
+Seus dados pessoais ficam aqui.
+Os arquivos *_links.json serão criados/importados quando necessário.
+Mantenha esta pasta nas futuras versões. Relatórios de diagnóstico serão gravados em Diagnosticos.
+Marcações manuais e escolhas de categorias continuam armazenadas no navegador.

@@ -1,0 +1,22 @@
+COMO PUBLICAR UMA VERSÃO NOVA (PARA A ATUALIZAÇÃO AUTOMÁTICA)
+
+Uma vez só:
+1. Crie o repositório no GitHub (ex.: seu-usuario/leonida-tracker) e envie esta pasta.
+   O arquivo .gitignore já deixa de fora o que é pessoal (marcações, configurações, logs, .venv, imagens do mapa).
+2. Em Interno\atualizacao.json, coloque o repositório:  { "repositorio": "seu-usuario/leonida-tracker" }
+
+A cada versão nova:
+1. Aumente o número em Interno\Programa\tracker.py, na linha  VERSION="0.6.36"  (ex.: 0.6.37).
+2. Rode "Criar instalador.bat". Ele gera "Leonida Tracker 0.6.37 - Instalador.zip" na pasta Downloads.
+3. No GitHub: Releases > Draft a new release.
+   - Tag: v0.6.37  (o mesmo número do VERSION, com "v" na frente)
+   - Título e descrição: o que mudou (a descrição aparece para as pessoas na hora de atualizar)
+   - Anexe o ZIP do passo 2 e clique em Publish release.
+Pronto: quem já tem o Tracker vê o botão "Atualizar para v0.6.37"; quem ainda não tem baixa o mesmo ZIP
+e roda "Instalar Leonida Tracker.bat".
+
+Importante
+- O Tracker usa o release marcado como "Latest". Releases marcados como pre-release não são oferecidos.
+- O ZIP precisa ser o gerado pelo "Criar instalador.bat" (o atualizador confere se é um pacote do Tracker).
+- O mapa usa imagens do Open GTA 6 Map (CC BY 4.0): os créditos já estão no rodapé do mapa e em
+  Interno\Documentacao\ICONES-CREDITOS.txt. Mantenha-os ao publicar.

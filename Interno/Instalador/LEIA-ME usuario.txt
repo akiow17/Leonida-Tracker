@@ -1,0 +1,31 @@
+LEONIDA TRACKER — COMO USAR
+
+ABRIR
+- Abra pelo atalho "Leonida Tracker" (Área de Trabalho ou Menu Iniciar). O mapa abre numa janela própria.
+- Fechar a janela do mapa encerra o Tracker e o minimapa.
+
+GPS (SUA POSIÇÃO NO MAPA)
+- Abra o jogo e o Tracker. O painel do GPS, no canto do mapa, mostra quando a posição foi encontrada.
+- Se o jogo usa outro executável, digite o nome dele (ex.: vodka.exe) no painel do GPS e clique em "Trocar jogo".
+
+MARCAR COLETADOS
+- Clique num colecionável no mapa para abrir os detalhes e marcar como concluído.
+- Ou, no jogo, aperte F3 perto do item que está aberto no mapa.
+- "Recomeçar do zero" (abaixo do progresso) desmarca tudo; uma cópia das marcações fica guardada em Dados.
+
+MINIMAPA
+- Botão "Minimapa" na barra do mapa: abre uma janelinha por cima do jogo (jogue em modo janela sem borda).
+- "Transp." deixa o minimapa transparente, "Zoom" aproxima ou afasta, e dá para escolher se os coletados
+  aparecem em verde ou somem. Tudo muda na hora.
+
+ATUALIZAÇÕES
+- Quando sai uma versão nova, o botão no topo do mapa fica verde: "Atualizar para vX". Clique, veja o que mudou e
+  confirme: o Tracker baixa, fecha, atualiza e abre de novo sozinho. Suas marcações não são alteradas.
+- Para procurar na hora, clique em "Atualizações".
+
+ARQUIVOS
+- Suas marcações e configurações ficam na pasta Dados. Se algo der errado, os arquivos Dados\tracker.log
+  e Dados\minimapa.log explicam o que aconteceu.
+
+CRÉDITOS
+- Mapa: Open GTA 6 Map (CC BY 4.0). Ícones: Lucide (ISC). Detalhes em Interno\Documentacao\ICONES-CREDITOS.txt.

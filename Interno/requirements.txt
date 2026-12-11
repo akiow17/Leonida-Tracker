@@ -1,0 +1,4 @@
+cryptography>=44,<52
+lz4>=4.3,<5
+pillow>=11
+pywebview>=5

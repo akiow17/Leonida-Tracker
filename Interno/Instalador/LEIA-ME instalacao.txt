@@ -1,0 +1,13 @@
+LEONIDA TRACKER — INSTALAÇÃO
+
+1. Extraia este ZIP numa pasta (botão direito no ZIP > Extrair tudo).
+2. Dê dois cliques em "Instalar Leonida Tracker.bat".
+   - Se o Windows mostrar um aviso de segurança, clique em "Mais informações" > "Executar assim mesmo".
+   - O instalador copia o programa para a sua pasta de programas, instala o Python se o PC não tiver
+     (baixa do site oficial python.org) e os componentes que o Tracker usa. Precisa de internet só nessa hora.
+3. No fim, ele cria o atalho "Leonida Tracker" na Área de Trabalho e no Menu Iniciar.
+   Abra sempre por esse atalho. Depois de instalado, pode apagar esta pasta e o ZIP.
+
+Para desinstalar: Configurações > Aplicativos > Aplicativos instalados > Leonida Tracker > Desinstalar.
+
+Precisa de: Windows 10 ou 11 de 64 bits.

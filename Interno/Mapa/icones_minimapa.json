@@ -1,0 +1,401 @@
+{
+"tamanho": 40,
+"icones": {
+"ahol-street-art": [
+0,
+0
+],
+"airports": [
+40,
+0
+],
+"arcade": [
+80,
+0
+],
+"atms": [
+120,
+0
+],
+"banks": [
+160,
+0
+],
+"barbers": [
+200,
+0
+],
+"bars-clubs": [
+240,
+0
+],
+"base-jumps": [
+280,
+0
+],
+"basketball": [
+320,
+0
+],
+"book-swaps": [
+360,
+0
+],
+"bus-stops": [
+0,
+40
+],
+"cafes": [
+40,
+40
+],
+"car-meets": [
+80,
+40
+],
+"car-washes": [
+120,
+40
+],
+"cards-amhero": [
+160,
+40
+],
+"cards-bywrestling": [
+200,
+40
+],
+"cards-clubfutbol": [
+240,
+40
+],
+"cards-corkers": [
+280,
+40
+],
+"cards-delights": [
+320,
+40
+],
+"cards-eduni": [
+360,
+40
+],
+"cards-flamingos": [
+0,
+80
+],
+"cards-hooker": [
+40,
+80
+],
+"cards-jack-of-hearts": [
+80,
+80
+],
+"cards-manatees": [
+120,
+80
+],
+"cards-narcos": [
+160,
+80
+],
+"cards-nine1nine": [
+200,
+80
+],
+"cards-panic": [
+240,
+80
+],
+"cards-penetrators": [
+280,
+80
+],
+"cards-pounders": [
+320,
+80
+],
+"cards-ratface": [
+360,
+80
+],
+"cards-swingers": [
+0,
+120
+],
+"cards-wrath": [
+40,
+120
+],
+"casual-street": [
+80,
+120
+],
+"cocaine-flamingos": [
+120,
+120
+],
+"contact-cars": [
+160,
+120
+],
+"contacts": [
+200,
+120
+],
+"convenience-stores": [
+240,
+120
+],
+"criminal-compounds": [
+280,
+120
+],
+"doubloons": [
+320,
+120
+],
+"drone-races": [
+360,
+120
+],
+"easter-eggs": [
+0,
+160
+],
+"electronics": [
+40,
+160
+],
+"ev-chargers": [
+80,
+160
+],
+"fast-food": [
+120,
+160
+],
+"ferry-terminals": [
+160,
+160
+],
+"fishing": [
+200,
+160
+],
+"footwear": [
+240,
+160
+],
+"formal": [
+280,
+160
+],
+"garages": [
+320,
+160
+],
+"gas-stations": [
+360,
+160
+],
+"golf": [
+0,
+200
+],
+"gun-stores": [
+40,
+200
+],
+"gyms": [
+80,
+200
+],
+"illegal-operations": [
+120,
+200
+],
+"jewelry-stores": [
+160,
+200
+],
+"kenton-treasures": [
+200,
+200
+],
+"knife-flights": [
+240,
+200
+],
+"landmark-named": [
+280,
+200
+],
+"landmark-real": [
+320,
+200
+],
+"landmark-unnamed": [
+360,
+200
+],
+"liquor-stores": [
+0,
+240
+],
+"luxury-watches": [
+40,
+240
+],
+"marinas": [
+80,
+240
+],
+"meditations": [
+120,
+240
+],
+"meteorites": [
+160,
+240
+],
+"mini-golf": [
+200,
+240
+],
+"mod-shops": [
+240,
+240
+],
+"murals": [
+280,
+240
+],
+"pawn-shops": [
+320,
+240
+],
+"pay-n-spray": [
+360,
+240
+],
+"payday-loans": [
+0,
+280
+],
+"playlists": [
+40,
+280
+],
+"pool": [
+80,
+280
+],
+"public-services": [
+120,
+280
+],
+"race-challenges": [
+160,
+280
+],
+"races": [
+200,
+280
+],
+"random-events": [
+240,
+280
+],
+"rare-animals": [
+280,
+280
+],
+"reading": [
+320,
+280
+],
+"safehouses": [
+360,
+280
+],
+"safes": [
+0,
+320
+],
+"scoop-containers": [
+40,
+320
+],
+"shooting-ranges": [
+80,
+320
+],
+"sights": [
+120,
+320
+],
+"souvenir-swimwear": [
+160,
+320
+],
+"sportswear": [
+200,
+320
+],
+"standout-vehicles": [
+240,
+320
+],
+"street-food": [
+280,
+320
+],
+"stunt-jumps": [
+320,
+320
+],
+"style-magazines": [
+360,
+320
+],
+"tattoo-magazines": [
+0,
+360
+],
+"tattoos": [
+40,
+360
+],
+"thrift": [
+80,
+360
+],
+"towable-atms": [
+120,
+360
+],
+"train-stations": [
+160,
+360
+],
+"under-the-bridge": [
+200,
+360
+],
+"underwater": [
+240,
+360
+],
+"unique-weapons": [
+280,
+360
+],
+"waink-scans": [
+320,
+360
+]
+}
+}

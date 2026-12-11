@@ -1,0 +1,184 @@
+LEONIDA TRACKER v0.6.35 — PASTA ORGANIZADA
+
+1. Feche a versão anterior do Tracker.
+2. Extraia este ZIP em uma PASTA NOVA. Não extraia por cima da antiga se quiser uma pasta limpa.
+3. Execute Iniciar.bat. Na primeira abertura, informe o caminho da pasta anterior para importar os arquivos *_links.json (se existirem). Não apague a pasta antiga antes de conferir.
+4. Use o mesmo navegador, perfil e endereço http://127.0.0.1:8765/ para manter as categorias escolhidas e marcações manuais armazenadas pelo navegador.
+
+DOIS MODOS
+- Iniciar.bat: modo normal, GPS automático + progresso pela memória, sem consultar saves.
+- Iniciar com saves.bat: modo alternativo, GPS automático + progresso pelos saves; pede a pasta de saves. Mantido para uso futuro.
+
+PASTAS
+- Dados: arquivos pessoais de vínculos e relatórios de diagnósticos, quando gerados. Guarde esta pasta para futuras atualizações. Não é necessário copiar saves para cá.
+- Interno/Programa: leitores, servidor local e importador.
+- Interno/Base: mapa e tabelas de referência, vínculos fixos, sementes e evidências.
+- Interno/Mapa: interface e ícones.
+- Interno/Overlay: atalho do minimapa flutuante (opcional). Veja v0.6.26 abaixo.
+- Interno/Diagnosticos: scripts de investigação antigos, sem atalhos de execução na raiz.
+- Interno/Testes: código de testes; alguns precisam das capturas originais.
+- Interno/Documentacao: créditos e histórico das versões.
+- Interno/.venv: ambiente Python criado na primeira abertura. Não copie o ambiente antigo; ele contém caminhos absolutos.
+
+MIGRAÇÃO MANUAL (se preferir)
+Feche o Tracker. Copie os arquivos *_links.json da raiz da instalação antiga para Dados, sem sobrescrever arquivos mais recentes. Não copie as tabelas de referência antigas nem a pasta .venv. A importação automática também lê a pasta Dados de uma instalação organizada. A origem nunca é modificada; arquivos de destino existentes são preservados.
+
+ALTERAÇÕES
+Reorganização sobre o pacote v0.6.18: mesmos leitores, otimizações, vínculos e dados do mapa. Apenas caminhos de arquivos, interface de versão, importação de dados e inicialização foram reorganizados. Nenhuma nova associação de colecionáveis foi adicionada. Continuam as limitações de vínculos da v0.6.18, inclusive flamingos e outras categorias parciais.
+
+O Tracker é local e somente leitura. Os atalhos usam Python 3.10+ e podem instalar as dependências na primeira abertura. Os testes de caminhos e migração foram feitos fora do Windows; a abertura dos arquivos BAT ainda precisa ser conferida no seu computador.
+
+CORREÇÃO v0.6.20
+Os módulos probe_other.py e probe_other_v2.py são dependências de execução e agora ficam em Interno/Programa. Nenhum leitor, mapa, vínculo ou arquivo pessoal foi alterado. Para atualizar a v0.6.19, copie a pasta Leonida Tracker sobre a existente, preservando Dados e Interno/.venv. As duas cópias antigas em Interno/Diagnosticos podem ser removidas, pois não são mais utilizadas. Alternativamente, extraia em uma pasta nova e importe os dados da anterior.
+
+CORREÇÃO v0.6.21
+Pesquisa adicional limitada ao intervalo 4–6 GiB de endereços virtuais para flamingos, dobrões e basquete; cache de candidatos curto, sem armazenar estados. Basquete tenta o índice de tipos validado antes da pesquisa por IDs. A interface mostra apenas categorias realmente lidas. Feche a janela CMD antiga e abra a nova; a página abre com ?v=0.6.21 no mesmo endereço local, preservando preferências. Nenhum vínculo alterado. A pesquisa ampliada pode levar mais tempo quando os endereços estiverem fora das faixas antigas; não é uma varredura completa do processo.
+
+v0.6.23 — SÓ O QUE FUNCIONA NO AUTOMÁTICO, BASQUETE CORRIGIDO, ABERTURA MAIS RÁPIDA
+- Automático pela memória: cartas, cestas de basquete, AHOL, relógios, publicações, trocas de livros e WAiNK.
+- Manual (marque no mapa): flamingos, dobrões, revistas de estilo e tatuagem, caixas Scoop, meteoritos e as demais categorias. Os leitores desses itens foram desligados: eles nunca funcionaram de forma confiável e eram os que mais deixavam a abertura lenta.
+- Saves não são usados no Iniciar.bat. A experiência da v0.6.22 (contadores, marcação pelo GPS e confirmação pelo save) foi retirada.
+- Basquete: além da tabela antiga, agora lê os registros individuais de cada cesta (conferidos contra a tabela antiga: estados iguais em 97 de 97). Se só uma parte das cestas for achada numa abertura, as outras continuam visíveis até serem lidas. Se não achar nada, tenta de novo a cada 2 minutos, sem precisar reiniciar.
+- A busca de registros é compartilhada entre os leitores por mais tempo, o que evita repetir a mesma varredura.
+Para atualizar: feche a janela do Tracker e abra Iniciar.bat de novo. Os arquivos live_counters.py e test_live_counters.py da v0.6.22 não são mais usados e podem ser apagados.
+
+REGISTRADOR DE COLETAS E VÍNCULOS APRENDIDOS
+- O Tracker observa os registros de progresso do jogo e anota cada mudança em Dados\coletas_log.jsonl (hora, ID do item, sua posição, pontos próximos). Isso não muda o mapa; serve para análise.
+- Flamingos, dobrões, WAiNK e revistas: quando o registro de um item muda para "pego" e há um único ponto daquela categoria perto de você (dobrões: até 6 m; flamingos: até 40 m, sem outro flamingo a menos de 20 m além; WAiNK e revistas: até 40 m, com folga de 60 m), o ponto ganha o ID do item para sempre (Dados\aprendidos_links.json) e passa a sumir sozinho, como as cartas. Na dúvida, nada é ligado e o ponto continua manual.
+- Itens pegos antes desta versão, ou sem registro na memória, continuam manuais.
+
+TECLA DE COLETA (F4)
+- Ao pegar um colecionável, aperte F4 no jogo. Um bipe confirma. O mapa marca como coletado o colecionável ainda pendente mais próximo da sua posição (até 50 m), abre o ponto e mostra "Desfazer" por 15 segundos.
+- Vale para os itens marcados à mão (flamingos, dobrões, meteoritos etc.). Itens com leitura automática da memória não são alterados.
+- A página do mapa precisa estar aberta (pode ficar em segundo plano). Para trocar a tecla, crie Dados\config.json com {"tecla": "F8"} (F1 a F12).
+
+v0.6.24 — TUDO MANUAL PELA TECLA F3
+A leitura de colecionáveis na memória foi desligada por completo. O Tracker agora faz só três coisas: mostrar o mapa, mostrar onde você está (GPS) e guardar o que você marcou.
+
+COMO MARCAR
+1. Chegue perto do colecionável. A menos de 50 m o mapa abre o item sozinho e mostra a distância.
+2. Confira na tela se é aquele mesmo.
+3. Aperte F3. Um bipe confirma, o item fica verde (ou some, com "Ocultar concluídos" marcado) e aparece "Desfazer" por 15 segundos.
+- Se você abrir outro ponto com o mouse, o F3 marca o ponto aberto, mesmo longe.
+- Sem nenhum item aberto, o F3 marca o pendente mais próximo, até 50 m.
+- A página do mapa precisa estar aberta (pode ficar na segunda tela). Para trocar a tecla, crie Dados\config.json com {"tecla": "F8"} (F1 a F12).
+
+O QUE FOI DESLIGADO
+Leitores de memória de cartas, cestas, AHOL, relógios, publicações, trocas de livros, WAiNK, flamingos, dobrões, revistas e caixas; contadores de progresso; registrador de coletas; vínculos automáticos; e o uso de saves no Iniciar.bat. O GPS continua igual.
+
+ARQUIVOS QUE NÃO SÃO MAIS USADOS (pode apagar quando quiser)
+Em Interno\Programa: live_auto.py, live_cards.py, live_basketball.py, live_ahol.py, live_watches.py, live_magazines.py, live_flamingos.py, live_scoop.py, live_multi.py, live_logger.py, live_counters.py, mem_cache.py, fast_types.py, tag_search.py, scan_gate.py, probe_other.py, probe_other_v2.py. Em Interno\Testes: os test_live_*.py e demais testes desses leitores.
+Em Dados, também não são mais usados: cache_memoria.json, coletas_log.jsonl, aprendidos_links.json, inferidos.json, contadores_aprendidos.json. Guarde os *_links.json e marcacoes_manuais.json.
+
+SUAS MARCAÇÕES
+Ficam no navegador e numa cópia em Dados\marcacoes_manuais.json, com a contagem por categoria na barra lateral.
+
+VISUAL (v0.6.24)
+Logo própria no cabeçalho, sem a frase "colecionáveis ao vivo". A barra lateral acompanha a largura da tela, a barra de ferramentas do mapa vira uma linha deslizante em telas estreitas e a legenda fica compacta no celular. Os contadores agora somam as marcações manuais: Concluídos, Restantes e Progresso.
+
+v0.6.25 — MAPA GUARDADO NO SEU COMPUTADOR
+As imagens de fundo do mapa vinham de um site externo a cada vez, e ele às vezes responde "Rate limit exceeded" (limite de acessos). Quando isso acontece o mapa fica só com a grade quadriculada.
+Agora o Tracker guarda cada imagem que você vê em Dados\tiles e passa a servi-la do seu próprio computador. Depois de baixada, ela nunca mais é pedida ao site e funciona até sem internet.
+- Botão "Baixar mapa", na barra de cima: baixa de uma vez o mapa inteiro até o nível 3 de zoom (cerca de 1.360 imagens, perto de 40 MB). O download é lento de propósito e pode continuar enquanto você joga; clique de novo para parar e continue depois de onde parou.
+- Se o site responder com limite de acessos, o Tracker espera 10 minutos sozinho e retoma. O rodapé do mapa mostra quanto falta.
+- O cache para de crescer em 700 MB. Para apagar, basta excluir a pasta Dados\tiles.
+Crédito do mapa (CC BY 4.0) continua na legenda, como antes.
+
+v0.6.26 — MINIMAPA FLUTUANTE (OPCIONAL)
+Uma janelinha quadrada, por cima do jogo, mostrando sua posição e os colecionáveis próximos — sem precisar alternar para o navegador. Funciona só em modo "janela sem borda" (o jogo precisa estar nesse modo nas configurações gráficas; em tela cheia exclusiva nenhuma janela aparece por cima).
+
+COMO USAR
+1. Abra o Tracker normalmente (Iniciar.bat) e deixe a janela dele aberta.
+2. Abra Interno\Overlay\"Ligar minimapa.bat". Um quadrado escuro aparece no canto superior direito da tela.
+3. Jogue normalmente: o ponto azul é você, os pontinhos verdes são colecionáveis já marcados (pelo F3) e os cinzas são os pendentes, dentro de um raio de 300 m.
+4. Para fechar, feche a janela preta do console do minimapa (ou Ctrl+C nela).
+
+Por padrão a janela deixa os cliques do mouse passarem direto para o jogo (clique-através) — ela nunca atrapalha a mira ou os cliques, só aparece.
+
+AJUSTES (opcionais, em Dados\config.json)
+{"overlay_x": 1500, "overlay_y": 40, "overlay_tam": 260, "overlay_zoom": 0.22, "overlay_raio": 300, "overlay_clique_atravessa": true}
+- overlay_x / overlay_y: posição do canto da janela na tela. Sem isso, nasce no canto superior direito.
+- overlay_tam: tamanho do quadrado em pixels (padrão 260).
+- overlay_zoom: quanto aproxima o mapa (padrão 0.22; maior = mais perto).
+- overlay_raio: até que distância (em metros do jogo) mostrar colecionáveis (padrão 300).
+- overlay_clique_atravessa: coloque false para em vez disso poder arrastar a janela com o botão esquerdo e descobrir a posição certa (ela aparece no console do minimapa) — depois é só copiar para overlay_x/overlay_y e voltar o valor para true.
+
+LIMITAÇÃO CONHECIDA
+No modo "Iniciar com saves.bat" (progresso pelos saves), o minimapa só reconhece como concluídas as cartas colecionáveis (que têm ID direto) e tudo que você já marcou manualmente pelo F3; os vínculos automáticos mais elaborados do mapa no navegador (cestas, caixas Scoop etc. sem ID direto) não aparecem coloridos ali. No modo padrão (Iniciar.bat, manual), não há essa diferença — tudo que está marcado no mapa aparece igual no minimapa.
+Esta parte depende de recursos do Windows (janela sem borda, clique-através) que não puderam ser testados fora dele; a lógica de rede e de posição foi testada, mas a aparência final e o comportamento da janela em jogo precisam da sua confirmação.
+
+v0.6.27 — MENU LATERAL MAIS LIMPO
+Antes havia duas buscas (uma só pra filtrar a lista de categorias, outra pros pontos) e uma lista embaixo mostrando literalmente todos os pontos das categorias marcadas, podendo chegar a milhares de linhas.
+- Agora é uma busca só, no topo do menu: digite o nome de um colecionável, categoria ou carta (ex.: "carta", "flamingo", "cofre") que ela procura em TODOS os pontos do mapa, não só nas categorias marcadas, e mostra os resultados clicáveis ali embaixo.
+- Sem busca, a lista fica vazia (só um aviso), em vez de despejar tudo. As categorias marcadas continuam aparecendo no mapa normalmente — a lista lateral agora é só para achar algo específico.
+- "Últimas cartas" e "Última posição salva" (que não faziam nada no modo manual, só ficavam mortos na tela) somem no modo manual; continuam aparecendo em "Iniciar com saves.bat".
+Nenhuma marcação, categoria ou vínculo foi alterado — é só a interface do menu lateral.
+
+v0.6.28 — GPS EM QUALQUER EXECUTÁVEL (TROCA PELO PRÓPRIO MAPA)
+Antes o GPS automático só procurava um processo chamado exatamente "larp.exe". Agora dá pra trocar pra qualquer nome de executável (ex.: "vodka.exe"), direto no painel do GPS do mapa, sem fechar nada e sem reiniciar o Tracker.
+- No canto do mapa, abaixo de "Minha localização", tem um campinho com o nome do executável atual e um botão "Trocar jogo". Apague, digite o novo nome (com ou sem ".exe", tanto faz) e clique em "Trocar jogo" (ou aperte Enter).
+- O Tracker larga a busca no processo antigo e começa a procurar o novo na hora — alguns segundos depois o painel já mostra "Aguardando <nome>…" ou a posição, se o jogo já estiver aberto.
+- A escolha fica guardada em Dados\config.json ("processo") e é lembrada da próxima vez que você abrir o Tracker, mesmo sem mexer no campo de novo.
+- Isso vale só para o GPS automático (o padrão do Iniciar.bat). Não muda nada na leitura de saves nem nas marcações.
+
+v0.6.29 — PERFIS DE SAVE (PROGRESSO SEPARADO POR SAVE)
+Trocar de executável não muda o progresso dos colecionáveis — isso é separado e sempre foi. O que você viu "resetar" foi porque o progresso é identificado por um "perfil" (um nome que você escolhe), e provavelmente estava usando uma pasta ou perfil diferente com o save antigo. Agora dá pra controlar isso direito, sem precisar trocar de pasta.
+- No topo do menu lateral (acima de "Buscar um colecionável"), tem um campo com o nome do perfil atual ("padrao" por padrão) e um botão "Trocar perfil".
+- Digite um nome pro perfil do save que você quer usar agora (ex.: "antigo", "save2", o que preferir) e clique em "Trocar perfil". O progresso de colecionáveis desse perfil aparece na hora — separado de qualquer outro perfil.
+- Cada perfil tem seu próprio progresso, guardado em Dados\marcacoes_<nome>.json (o perfil "padrao" continua usando o arquivo marcacoes_manuais.json de sempre, nada foi perdido). O navegador também guarda uma cópia separada por perfil.
+- O campo lembra os nomes já usados (aparecem sozinhos ao digitar) e guarda qual foi o último perfil usado em Dados\config.json, pra abrir direto nele da próxima vez.
+- Para alternar entre o save antigo e o novo, basta trocar o nome do perfil quando quiser — nenhum dos dois progressos é apagado.
+
+v0.6.30 — GPS SE RECUPERA SOZINHO QUANDO "PERDE" VOCÊ
+O GPS automático acha sua posição por um atalho: procura uma assinatura só numa faixa estreita de memória que funcionou em sessões anteriores. É rápido, mas se em algum momento do jogo essa informação "muda de lugar" na memória (comum depois de carregamento, viagem rápida, respawn, trocar de veículo), o endereço antigo para de funcionar e, antes desta versão, ele só voltava a procurar dentro daquela mesma faixa estreita — se a posição nova tivesse saído dali, ficava preso para sempre em "aguardando personagem carregar".
+- Agora, depois de algumas tentativas seguidas falhando na busca rápida (cerca de 15 segundos), ele tenta sozinho uma busca completa (todo o processo do jogo) para se realinhar. Mais lenta só nesse momento pontual; volta ao normal (rápida) assim que reencontra a posição.
+- Isso não depende de trocar de jogo nem de perfil — pode acontecer em qualquer sessão, mesmo sem nunca ter trocado nada.
+- Se o GPS parar de seguir você e ficar muito tempo sem voltar, pode fechar e abrir o Tracker de novo (reinicia a busca do zero) enquanto essa melhoria ainda não resolver 100% dos casos.
+
+v0.6.31 — BOTÃO DO MINIMAPA NO MAPA + GRADE DE APOIO VISÍVEL
+- Agora tem um botão "Minimapa: desligado/ligado" na barra de ferramentas do mapa (ao lado de "Baixar mapa"). Clique para abrir ou fechar a janela flutuante do minimapa sem precisar ir na pasta e clicar no atalho separado. O botão também percebe sozinho se você fechou a janela do minimapa manualmente (atualiza em poucos segundos).
+- Corrigido: quando as imagens do mapa não carregam (sem internet, ou o site de origem limitou os acessos de novo), o mapa deveria mostrar uma grade de apoio no lugar — mas a linha estava fina e apagada demais pra aparecer na prática, parecia só um fundo azul escuro liso. Agora a grade aparece de verdade.
+- Se o mapa continuar sem imagem mesmo com a grade aparecendo, repare no textinho ao lado da legenda, embaixo do mapa — ele diz o motivo (ex.: "Limite do site atingido; nova tentativa em Ns"). Se for isso, é só esperar o tempo indicado ou tentar "Baixar mapa" mais tarde.
+
+v0.6.32 — "BAIXAR MAPA" NÃO DESISTE MAIS SOZINHO
+- Quando o site de origem das imagens bloqueava muitas vezes seguidas (não como "limite de acessos" de forma limpa, mas com erros genéricos), o download desistia de vez e você precisava clicar em "Baixar mapa" de novo. Agora, em vez de desistir, ele tenta de novo sozinho — sem precisar clicar em nada.
+- O tempo de espera depois de um bloqueio claro de "limite de acessos" também caiu de 10 minutos para 2 minutos, já que na prática o bloqueio costuma liberar bem antes disso.
+
+v0.6.33 — CORRIGIDO: A TENTATIVA AUTOMÁTICA ESTAVA EM RAJADA DEMAIS
+- Na v0.6.32 o "tentar de novo sozinho" ainda disparava um monte de pedidos bem rápido (20 tentativas em pouco mais de 1 segundo) antes de fazer qualquer pausa — isso provavelmente parecia um ataque pro site de origem e piorava/renovava o próprio bloqueio, o que explica o relato de "não baixou nem uma vez" sozinho, enquanto clicar manualmente de vez em quando funcionava.
+- Agora cada falha espera um pouco mais que a anterior antes de tentar de novo (5s, depois 10s, 15s... até um teto de 2 minutos), nunca em rajada. As imagens que falharam voltam pro fim da fila e são tentadas de novo mais pra frente — nada é perdido, só adiado. Se continuar sem baixar nada depois de alguns minutos rodando sozinho, me avise com o que aparece no textinho ao lado da legenda (`#tileStatus`), embaixo do mapa.
+
+v0.6.34 — MOTIVO DA FALHA VISÍVEL (DIAGNÓSTICO)
+- O botão "Baixar mapa" agora mostra, ao passar o mouse por cima (dica/tooltip), qual foi o último tipo de erro que impediu o download (ex.: "offline", "limite", "erro 404"). Se o download continuar travado, me diga exatamente o que aparece aí — isso ajuda a identificar se é bloqueio do site, problema de internet, ou outra coisa.
+- Se possível, também dá uma olhada na janelinha preta (console) que abre junto com o Tracker quando você usa o `Iniciar.bat` — ela mostra linhas começando com "[mapa]" explicando cada tentativa. Copiar uma dessas linhas pra mim ajuda bastante a entender o que está acontecendo de verdade no seu caso.
+
+v0.6.35 — SEM "BAIXAR MAPA" + ÍCONES NOVOS
+- Removido o botão "Baixar mapa". Para ter o mapa inteiro, baixe o projeto https://github.com/fbritoferreira/gta6 e copie as pastas tiles\day e tiles\night para Dados\tiles. O mapa continua guardando em Dados\tiles qualquer imagem que ainda falte.
+- Imagens que não existem no site (as bordas de cada nível de zoom) não são pedidas de novo.
+- Ícones novos no mapa, com os símbolos do projeto Open GTA 6 Map (Lucide), mantendo as cores de cada grupo. Os ícones antigos ficaram guardados em Interno\Documentacao\icones_antigos.zip.
+- Minimapa agora mostra o mapa de fundo (as mesmas imagens de Dados\tiles), com os pontos e a sua posição por cima. Em Dados\config.json, "overlay_mapa" escolhe o fundo: "night" (padrão), "day" ou "nenhum".
+- O minimapa usa o Pillow para abrir as imagens do mapa; o Iniciar.bat instala sozinho na próxima vez que abrir.
+- Minimapa: agora fica à direita, um pouco abaixo do topo da tela; mostra os ícones de cada colecionável (os já coletados ficam apagados, com um pontinho verde) e com um pouco menos de zoom, para ver mais coisas em volta.
+- Controle "Transp." ao lado do botão do minimapa, no mapa do navegador: deixa o minimapa mais transparente (0% a 80%) na hora, sem reabrir.
+- Controle "Zoom" ao lado do "Transp.": aproxima ou afasta o minimapa na hora (para a direita = mais perto).
+
+v0.6.35 — MAPA COMO APLICATIVO (SEM TELAS PRETAS)
+- O mapa agora abre numa janela própria do Windows (não no navegador), e o minimapa abre sem janela de console.
+- Rode o Iniciar.bat uma vez: ele instala o que falta e cria o atalho "Leonida Tracker" nesta pasta e na Área de Trabalho. Depois disso, abra sempre pelo atalho: nenhuma tela preta aparece.
+- Fechar a janela do mapa encerra o Tracker e o minimapa.
+- Sem console, as mensagens do Tracker ficam em Dados\tracker.log e as do minimapa em Dados\minimapa.log. Se algo der errado, mande esses arquivos.
+- Na primeira abertura da janela nova, as categorias escolhidas no filtro podem voltar ao padrão (elas ficavam guardadas no navegador). Escolha de novo uma vez e a janela passa a lembrar. As marcações de coletados não se perdem: vêm de Dados\marcacoes_manuais.json.
+- Se a janela própria não puder abrir, o Tracker abre o mapa no modo aplicativo do Edge (também sem abas nem barra de endereço).
+- Minimapa: escolha na barra do mapa se os coletados aparecem em verde ou somem ("Minimapa: coletados em verde / esconder coletados").
+- Barra de ferramentas do mapa quebra a linha sem ficar atrás do painel do GPS; "Minha localização" ganhou um espaço.
+- Botão "Recomeçar do zero" (abaixo do progresso): desmarca todos os coletados deste save; antes guarda uma cópia em Dados\marcacoes_manuais.backup-DATA.json.
+- Removida a troca de perfil da tela.
+
+INSTALADOR E LIMPEZA
+- "Criar instalador.bat": gera, ao lado desta pasta, o arquivo "Leonida Tracker <versão> - Instalador.zip" com só o necessário + as imagens do mapa (sem suas marcações). Quem receber extrai e roda "Instalar Leonida Tracker.bat".
+- O instalador põe o programa em AppData\Local\Programs\Leonida Tracker, instala o Python se faltar, cria os atalhos (Área de Trabalho e Menu Iniciar) e aparece em Configurações > Aplicativos para desinstalar.
+- "Limpar arquivos nao usados.bat": mostra e move para _para_apagar o que o Tracker não usa mais (diagnósticos da leitura de memória, testes antigos, sementes, modo saves). Nada é apagado.
+
+v0.6.36 — ATUALIZAÇÃO AUTOMÁTICA PELO GITHUB
+- Botão no topo do mapa: "Atualizações" procura versão nova nos Releases do GitHub; quando há, fica verde ("Atualizar para vX") e atualiza sozinho (baixa, fecha, aplica, reabre). Marcações e configurações não são tocadas.
+- O repositório fica em Interno\atualizacao.json ("repositorio": "usuario/nome-do-repo"). Como publicar uma versão: veja COMO PUBLICAR.txt.

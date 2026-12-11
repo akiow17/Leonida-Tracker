@@ -1,0 +1,10 @@
+# Pessoal / gerado na máquina de cada um
+Dados/*
+!Dados/LEIA-ME.txt
+Interno/.venv/
+__pycache__/
+*.pyc
+*.lnk
+*.log
+_para_apagar/
+Leonida Tracker*Instalador.zip

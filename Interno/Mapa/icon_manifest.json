@@ -1,0 +1,596 @@
+{
+  "casual-street": {
+    "local": "/icons/casual-street.svg",
+    "remote": "clothing",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "sportswear": {
+    "local": "/icons/sportswear.svg",
+    "remote": "clothing",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "formal": {
+    "local": "/icons/formal.svg",
+    "remote": "clothing",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "souvenir-swimwear": {
+    "local": "/icons/souvenir-swimwear.svg",
+    "remote": "clothing",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "thrift": {
+    "local": "/icons/thrift.svg",
+    "remote": "clothing",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "footwear": {
+    "local": "/icons/footwear.svg",
+    "remote": "footwear",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "car-meets": {
+    "local": "/icons/car-meets.svg",
+    "remote": null,
+    "color": "#c3a3fa",
+    "lucide": "vehicle"
+  },
+  "easter-eggs": {
+    "local": "/icons/easter-eggs.svg",
+    "remote": null,
+    "color": "#c3a3fa",
+    "lucide": "other"
+  },
+  "unique-weapons": {
+    "local": "/icons/unique-weapons.svg",
+    "remote": "weapon-spawn",
+    "color": "#c3a3fa",
+    "lucide": "weapon"
+  },
+  "standout-vehicles": {
+    "local": "/icons/standout-vehicles.svg",
+    "remote": "standout-vehicle",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "rare-animals": {
+    "local": "/icons/rare-animals.svg",
+    "remote": null,
+    "color": "#c3a3fa",
+    "lucide": "hunting"
+  },
+  "meteorites": {
+    "local": "/icons/meteorites.svg",
+    "remote": "meteorite",
+    "color": "#f4c74e",
+    "lucide": "meteorite"
+  },
+  "cocaine-flamingos": {
+    "local": "/icons/cocaine-flamingos.svg",
+    "remote": null,
+    "color": "#fa81bc",
+    "lucide": "flamingo"
+  },
+  "scoop-containers": {
+    "local": "/icons/scoop-containers.svg",
+    "remote": null,
+    "color": "#85d9ff",
+    "lucide": "package"
+  },
+  "doubloons": {
+    "local": "/icons/doubloons.svg",
+    "remote": null,
+    "color": "#f4c74e",
+    "lucide": "treasure"
+  },
+  "ahol-street-art": {
+    "local": "/icons/ahol-street-art.svg",
+    "remote": "ahol-street-art",
+    "color": "#f4c74e",
+    "lucide": "mural"
+  },
+  "murals": {
+    "local": "/icons/murals.svg",
+    "remote": "mural",
+    "color": "#f4c74e",
+    "lucide": "mural"
+  },
+  "underwater": {
+    "local": "/icons/underwater.svg",
+    "remote": "treasure",
+    "color": "#f4c74e",
+    "lucide": "underwater"
+  },
+  "waink-scans": {
+    "local": "/icons/waink-scans.svg",
+    "remote": "waink-curiosity",
+    "color": "#f4c74e",
+    "lucide": "waink"
+  },
+  "reading": {
+    "local": "/icons/reading.svg",
+    "remote": "magazine",
+    "color": "#f4c74e",
+    "lucide": "bookswap"
+  },
+  "style-magazines": {
+    "local": "/icons/style-magazines.svg",
+    "remote": "magazine",
+    "color": "#f4c74e",
+    "lucide": "magazine"
+  },
+  "tattoo-magazines": {
+    "local": "/icons/tattoo-magazines.svg",
+    "remote": "magazine",
+    "color": "#f4c74e",
+    "lucide": "magazine"
+  },
+  "luxury-watches": {
+    "local": "/icons/luxury-watches.svg",
+    "remote": null,
+    "color": "#f4c74e",
+    "lucide": "smash"
+  },
+  "book-swaps": {
+    "local": "/icons/book-swaps.svg",
+    "remote": "book-swap",
+    "color": "#f4c74e",
+    "lucide": "bookswap"
+  },
+  "playlists": {
+    "local": "/icons/playlists.svg",
+    "remote": "playlist",
+    "color": "#f4c74e",
+    "lucide": "playlist"
+  },
+  "kenton-treasures": {
+    "local": "/icons/kenton-treasures.svg",
+    "remote": "treasure",
+    "color": "#f4c74e",
+    "lucide": "kenton"
+  },
+  "meditations": {
+    "local": "/icons/meditations.svg",
+    "remote": null,
+    "color": "#f4c74e",
+    "lucide": "person-standing"
+  },
+  "cards-jack-of-hearts": {
+    "local": "/icons/cards-jack-of-hearts.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-nine1nine": {
+    "local": "/icons/cards-nine1nine.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-delights": {
+    "local": "/icons/cards-delights.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-hooker": {
+    "local": "/icons/cards-hooker.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-ratface": {
+    "local": "/icons/cards-ratface.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-eduni": {
+    "local": "/icons/cards-eduni.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-amhero": {
+    "local": "/icons/cards-amhero.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-bywrestling": {
+    "local": "/icons/cards-bywrestling.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-clubfutbol": {
+    "local": "/icons/cards-clubfutbol.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-flamingos": {
+    "local": "/icons/cards-flamingos.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-manatees": {
+    "local": "/icons/cards-manatees.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-narcos": {
+    "local": "/icons/cards-narcos.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-penetrators": {
+    "local": "/icons/cards-penetrators.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-swingers": {
+    "local": "/icons/cards-swingers.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-wrath": {
+    "local": "/icons/cards-wrath.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-corkers": {
+    "local": "/icons/cards-corkers.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-panic": {
+    "local": "/icons/cards-panic.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "cards-pounders": {
+    "local": "/icons/cards-pounders.svg",
+    "remote": "collectible-card",
+    "color": "#f4c74e",
+    "lucide": "square-user"
+  },
+  "stunt-jumps": {
+    "local": "/icons/stunt-jumps.svg",
+    "remote": "stunt-jump",
+    "color": "#bd9af8",
+    "lucide": "stunt"
+  },
+  "under-the-bridge": {
+    "local": "/icons/under-the-bridge.svg",
+    "remote": "under-the-bridge",
+    "color": "#bd9af8",
+    "lucide": "bridge"
+  },
+  "knife-flights": {
+    "local": "/icons/knife-flights.svg",
+    "remote": "knife-flight",
+    "color": "#bd9af8",
+    "lucide": "knife"
+  },
+  "base-jumps": {
+    "local": "/icons/base-jumps.svg",
+    "remote": "base-jump",
+    "color": "#bd9af8",
+    "lucide": "basejump"
+  },
+  "drone-races": {
+    "local": "/icons/drone-races.svg",
+    "remote": "drone-race",
+    "color": "#bd9af8",
+    "lucide": "drone"
+  },
+  "races": {
+    "local": "/icons/races.svg",
+    "remote": "race",
+    "color": "#bd9af8",
+    "lucide": "race"
+  },
+  "race-challenges": {
+    "local": "/icons/race-challenges.svg",
+    "remote": "race",
+    "color": "#bd9af8",
+    "lucide": "race"
+  },
+  "random-events": {
+    "local": "/icons/random-events.svg",
+    "remote": "random-event",
+    "color": "#c3a3fa",
+    "lucide": "event"
+  },
+  "basketball": {
+    "local": "/icons/basketball.svg",
+    "remote": "basketball",
+    "color": "#f7a947",
+    "lucide": "hoop"
+  },
+  "pool": {
+    "local": "/icons/pool.svg",
+    "remote": "pool",
+    "color": "#c3a3fa",
+    "lucide": "leisure"
+  },
+  "arcade": {
+    "local": "/icons/arcade.svg",
+    "remote": "arcade",
+    "color": "#c3a3fa",
+    "lucide": "arcade"
+  },
+  "fishing": {
+    "local": "/icons/fishing.svg",
+    "remote": "fishing",
+    "color": "#c3a3fa",
+    "lucide": "fishing"
+  },
+  "shooting-ranges": {
+    "local": "/icons/shooting-ranges.svg",
+    "remote": "shooting-range",
+    "color": "#c3a3fa",
+    "lucide": "range"
+  },
+  "gyms": {
+    "local": "/icons/gyms.svg",
+    "remote": "gym",
+    "color": "#c3a3fa",
+    "lucide": "leisure"
+  },
+  "golf": {
+    "local": "/icons/golf.svg",
+    "remote": "golf",
+    "color": "#c3a3fa",
+    "lucide": "leisure"
+  },
+  "mini-golf": {
+    "local": "/icons/mini-golf.svg",
+    "remote": "mini-golf",
+    "color": "#c3a3fa",
+    "lucide": "leisure"
+  },
+  "safes": {
+    "local": "/icons/safes.svg",
+    "remote": "safe",
+    "color": "#ee8ab5",
+    "lucide": "safe"
+  },
+  "towable-atms": {
+    "local": "/icons/towable-atms.svg",
+    "remote": "towable-atm",
+    "color": "#ee8ab5",
+    "lucide": "towatm"
+  },
+  "banks": {
+    "local": "/icons/banks.svg",
+    "remote": "bank",
+    "color": "#ee8ab5",
+    "lucide": "bank"
+  },
+  "jewelry-stores": {
+    "local": "/icons/jewelry-stores.svg",
+    "remote": null,
+    "color": "#ee8ab5",
+    "lucide": "smash"
+  },
+  "payday-loans": {
+    "local": "/icons/payday-loans.svg",
+    "remote": "payday-loan",
+    "color": "#ee8ab5",
+    "lucide": "payday"
+  },
+  "illegal-operations": {
+    "local": "/icons/illegal-operations.svg",
+    "remote": "gang-operation",
+    "color": "#ee8ab5",
+    "lucide": "gang"
+  },
+  "criminal-compounds": {
+    "local": "/icons/criminal-compounds.svg",
+    "remote": null,
+    "color": "#ee8ab5",
+    "lucide": "gang"
+  },
+  "contacts": {
+    "local": "/icons/contacts.svg",
+    "remote": null,
+    "color": "#ee8ab5",
+    "lucide": "other"
+  },
+  "pawn-shops": {
+    "local": "/icons/pawn-shops.svg",
+    "remote": "fence",
+    "color": "#ee8ab5",
+    "lucide": "fence"
+  },
+  "bars-clubs": {
+    "local": "/icons/bars-clubs.svg",
+    "remote": "bar",
+    "color": "#e8edf3",
+    "lucide": "bottle"
+  },
+  "cafes": {
+    "local": "/icons/cafes.svg",
+    "remote": null,
+    "color": "#e8edf3",
+    "lucide": "food"
+  },
+  "fast-food": {
+    "local": "/icons/fast-food.svg",
+    "remote": null,
+    "color": "#e8edf3",
+    "lucide": "food"
+  },
+  "street-food": {
+    "local": "/icons/street-food.svg",
+    "remote": "street-food",
+    "color": "#e8edf3",
+    "lucide": "food"
+  },
+  "convenience-stores": {
+    "local": "/icons/convenience-stores.svg",
+    "remote": "convenience-store",
+    "color": "#e8edf3",
+    "lucide": "store"
+  },
+  "liquor-stores": {
+    "local": "/icons/liquor-stores.svg",
+    "remote": "liquor-store",
+    "color": "#e8edf3",
+    "lucide": "store"
+  },
+  "electronics": {
+    "local": "/icons/electronics.svg",
+    "remote": "electronics",
+    "color": "#e8edf3",
+    "lucide": "store"
+  },
+  "gun-stores": {
+    "local": "/icons/gun-stores.svg",
+    "remote": "ammu-nation",
+    "color": "#e8edf3",
+    "lucide": "weapon"
+  },
+  "barbers": {
+    "local": "/icons/barbers.svg",
+    "remote": "haircut",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "tattoos": {
+    "local": "/icons/tattoos.svg",
+    "remote": "tattoo",
+    "color": "#e8edf3",
+    "lucide": "shop"
+  },
+  "atms": {
+    "local": "/icons/atms.svg",
+    "remote": "atm",
+    "color": "#e8edf3",
+    "lucide": "towatm"
+  },
+  "gas-stations": {
+    "local": "/icons/gas-stations.svg",
+    "remote": "gas-station",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "ev-chargers": {
+    "local": "/icons/ev-chargers.svg",
+    "remote": "ev-charger",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "mod-shops": {
+    "local": "/icons/mod-shops.svg",
+    "remote": null,
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "pay-n-spray": {
+    "local": "/icons/pay-n-spray.svg",
+    "remote": "pay-n-spray",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "car-washes": {
+    "local": "/icons/car-washes.svg",
+    "remote": "car-wash",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "garages": {
+    "local": "/icons/garages.svg",
+    "remote": "garage",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "contact-cars": {
+    "local": "/icons/contact-cars.svg",
+    "remote": "vehicle-request",
+    "color": "#7bd3ef",
+    "lucide": "vehicle"
+  },
+  "train-stations": {
+    "local": "/icons/train-stations.svg",
+    "remote": "public-transport",
+    "color": "#7bd3ef",
+    "lucide": "transport"
+  },
+  "ferry-terminals": {
+    "local": "/icons/ferry-terminals.svg",
+    "remote": "public-transport",
+    "color": "#7bd3ef",
+    "lucide": "transport"
+  },
+  "bus-stops": {
+    "local": "/icons/bus-stops.svg",
+    "remote": "bus-stop",
+    "color": "#7bd3ef",
+    "lucide": "transport"
+  },
+  "landmark-named": {
+    "local": "/icons/landmark-named.svg",
+    "remote": "landmark",
+    "color": "#e8edf3",
+    "lucide": "building"
+  },
+  "landmark-real": {
+    "local": "/icons/landmark-real.svg",
+    "remote": "landmark",
+    "color": "#e8edf3",
+    "lucide": "civic"
+  },
+  "sights": {
+    "local": "/icons/sights.svg",
+    "remote": null,
+    "color": "#e8edf3",
+    "lucide": "nature"
+  },
+  "airports": {
+    "local": "/icons/airports.svg",
+    "remote": null,
+    "color": "#e8edf3",
+    "lucide": "knife"
+  },
+  "public-services": {
+    "local": "/icons/public-services.svg",
+    "remote": null,
+    "color": "#e8edf3",
+    "lucide": "civic"
+  },
+  "safehouses": {
+    "local": "/icons/safehouses.svg",
+    "remote": "safehouse",
+    "color": "#e8edf3",
+    "lucide": "safehouse"
+  },
+  "marinas": {
+    "local": "/icons/marinas.svg",
+    "remote": "marina",
+    "color": "#e8edf3",
+    "lucide": "transport"
+  },
+  "landmark-unnamed": {
+    "local": "/icons/landmark-unnamed.svg",
+    "remote": "landmark",
+    "color": "#e8edf3",
+    "lucide": "building"
+  }
+}

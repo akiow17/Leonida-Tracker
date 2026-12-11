@@ -182,3 +182,11 @@ INSTALADOR E LIMPEZA
 v0.6.36 — ATUALIZAÇÃO AUTOMÁTICA PELO GITHUB
 - Botão no topo do mapa: "Atualizações" procura versão nova nos Releases do GitHub; quando há, fica verde ("Atualizar para vX") e atualiza sozinho (baixa, fecha, aplica, reabre). Marcações e configurações não são tocadas.
 - O repositório fica em Interno\atualizacao.json ("repositorio": "usuario/nome-do-repo"). Como publicar uma versão: veja COMO PUBLICAR.txt.
+
+
+v0.6.37 — IDIOMAS, CABEÇALHO E GPS MAIS SIMPLES
+- Inglês e espanhol: seletor de idioma (globo) no canto superior direito. Na primeira abertura usa o idioma do Windows; a escolha fica guardada. Categorias e nomes dos colecionáveis também são traduzidos.
+- Cabeçalho: só "GTA VI"; o botão agora se chama "Verificar atualizações" e fica à direita, ao lado do status.
+- GPS: a linha de coordenadas não mostra mais "busca rápida". O campo do executável começa vazio (sem larp.exe), com a instrução, e cresce para caber o nome. Quem já escolheu um executável continua com ele.
+- Avisos do rodapé agora somem: "Procurando…" 2 s depois de achar o jogo, "Desfazer" em 10 s, os demais em 6 s.
+- Rodando da pasta do projeto (com .git), a atualização automática fica desligada para não sobrescrever o código em teste.

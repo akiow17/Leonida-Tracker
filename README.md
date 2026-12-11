@@ -23,6 +23,7 @@ Abre numa janela própria, sem navegador nem telas pretas, e funciona até sem i
 | 🔎 **Busca** | Digite "carta", "flamingo" ou "cofre" e ache qualquer ponto do mapa. |
 | 📊 **Progresso** | Concluídos, restantes e porcentagem, no total ou por categoria. |
 | 🌗 **Mapa noturno ou diurno** | Dois estilos de mapa, com as imagens guardadas no seu PC. |
+| 🌐 **Português, English, Español** | Escolha o idioma no canto superior direito. Na primeira vez, abre no idioma do Windows. |
 | 🔄 **Atualização automática** | Quando sai versão nova, o botão fica verde. Um clique e o Tracker baixa, atualiza e reabre sozinho, sem mexer nas suas marcações. |
 | 💾 **Seu progresso fica salvo** | As marcações ficam no seu computador, com cópia de segurança antes de qualquer "Recomeçar do zero". |
 

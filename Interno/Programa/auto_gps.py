@@ -13,15 +13,16 @@ CHUNK = 4 * 1024 * 1024
 # Observed in three confirmed sessions of LarpCity 1.3.0, not a fixed address.
 QUICK_RANGE = (0x12C000000, 0x130000000)
 WIDE_RANGE = (0x100000000, 0x200000000)
-PROCESSO_PADRAO = 'larp.exe'
+SEM_PROCESSO = 'Digite o executável do jogo abaixo'
 PROCESSO_RE = re.compile(r'^[a-z0-9_.\- ]{1,64}$')
 
 
 def normalizar_processo(nome):
-    """Nome do executável a procurar (ex.: larp.exe, vodka.exe). Minúsculo, com .exe no final."""
+    """Nome do executável a procurar (ex.: vodka.exe). Minúsculo, com .exe no final.
+    Vazio = nenhum ainda: o GPS espera o usuário digitar o nome no painel do mapa."""
     nome = str(nome or '').strip().lower()
     if not nome:
-        nome = PROCESSO_PADRAO
+        return ''
     if not nome.endswith('.exe'):
         nome += '.exe'
     if not PROCESSO_RE.match(nome):
@@ -125,7 +126,7 @@ class WindowsAPI:
         bind('ReadProcessMemory',[w.HANDLE,c.c_void_p,c.c_void_p,c.c_size_t,c.POINTER(c.c_size_t)],w.BOOL)
         bind('VirtualQueryEx',[w.HANDLE,c.c_void_p,c.POINTER(MBI),c.c_size_t],c.c_size_t)
         bind('WaitForSingleObject',[w.HANDLE,w.DWORD],w.DWORD)
-    def pids(self,processo=PROCESSO_PADRAO):
+    def pids(self,processo=''):
         k=self.k; snap=k.CreateToolhelp32Snapshot(2,0)
         if not snap or snap==c.c_void_p(-1).value: raise OSError(c.get_last_error(),'Falha ao listar processos.')
         try:
@@ -136,11 +137,11 @@ class WindowsAPI:
                 if not k.Process32NextW(snap,c.byref(e)):break
             return pids
         finally:k.CloseHandle(snap)
-    def open(self,pid,processo=PROCESSO_PADRAO):return WindowsMemory(self,pid,processo)
+    def open(self,pid,processo=''):return WindowsMemory(self,pid,processo)
 
 
 class WindowsMemory:
-    def __init__(self,api,pid,processo=PROCESSO_PADRAO):
+    def __init__(self,api,pid,processo=''):
         self.api=api; self.k=k=api.k;self.pid=pid;self.processo=processo;self.handle=None
         # SYNCHRONIZE | PROCESS_QUERY_INFORMATION | PROCESS_VM_READ.
         h=k.OpenProcess(0x100000|0x400|0x10,False,pid)
@@ -176,7 +177,7 @@ class AutoGPS:
         self.lock=threading.Lock();self.stop=threading.Event();self.restart=threading.Event();self.retry=retry;self.interval=poll_interval
         self.allow_full=allow_full
         self.processo=normalizar_processo(processo)
-        self.state={'enabled':True,'ok':False,'mode':'auto','error':f'Aguardando {self.processo}…'}
+        self.state={'enabled':True,'ok':False,'mode':'auto','error':f'Aguardando {self.processo}…' if self.processo else SEM_PROCESSO}
         self.api=api;self.thread=threading.Thread(target=self.run,daemon=True,name='GPS automático');self.thread.start()
     def set(self,**state):
         with self.lock:self.state={'enabled':True,'ok':False,'mode':'auto',**state}
@@ -207,6 +208,10 @@ class AutoGPS:
             with self.lock:processo=self.processo
             self.restart.clear()
             mem=None
+            if not processo:
+                self.set(error=SEM_PROCESSO)
+                while not self.stop.is_set() and not self.restart.is_set():self.stop.wait(.5)
+                continue
             try:
                 pids=api.pids(processo)
                 if len(pids)!=1:

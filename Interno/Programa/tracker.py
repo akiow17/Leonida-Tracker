@@ -8,7 +8,7 @@ from gps import GPS
 from auto_gps import AutoGPS, normalizar_processo
 from hotkey import Hotkey
 from app_paths import BASE, USER_DATA, WEB, INSTALL, INTERNAL
-VERSION="0.6.36"
+VERSION="0.6.37"
 ROOT=BASE
 DATA=json.loads((ROOT/'data.json').read_text(encoding='utf-8'))
 IDS={p['save_id'] for p in DATA['cards']}
@@ -299,6 +299,9 @@ class Watch:
 ENCERRAR=[None]  # funcao que fecha o Tracker (janela ou servidor); definida no main
 ENCERRANDO=threading.Event()
 
+# Rodando da pasta do projeto (com .git): a atualizacao automatica ficaria por cima do codigo em teste.
+PASTA_DEV=(INSTALL/'.git').exists()
+
 def versao_tupla(v):
     return tuple(int(x) for x in re.findall(r'\d+',str(v))[:4]) or (0,)
 
@@ -312,7 +315,7 @@ class Atualizacao:
         self.repo=str(cfg.get('repositorio','')).strip().strip('/')
         if not re.fullmatch(r'[\w.-]+/[\w.-]+',self.repo):self.repo=''
     def status(self):
-        with self.lock:return dict(self.info,repositorio=self.repo)
+        with self.lock:return dict(self.info,repositorio=self.repo,dev=PASTA_DEV)
     def _set(self,**k):
         with self.lock:self.info.update(k)
     def verificar(self,forcar=False):
@@ -338,6 +341,8 @@ class Atualizacao:
         except Exception as e:
             self._set(estado='erro',erro='sem conexão com o GitHub',verificado_em=time.time());print('[atualizacao] '+repr(e),flush=True)
     def instalar(self):
+        if PASTA_DEV:
+            return False,'Esta é a pasta do projeto (Git): atualize pelo Git, não pelo botão.'
         with self.lock:
             if self.info.get('estado')!='disponivel' or not self.info.get('url'):return False,'Nenhuma atualização disponível.'
             url=self.info['url'];versao=self.info.get('nova','')

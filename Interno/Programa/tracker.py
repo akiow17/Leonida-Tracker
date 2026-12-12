@@ -8,7 +8,7 @@ from gps import GPS
 from auto_gps import AutoGPS, normalizar_processo
 from hotkey import Hotkey
 from app_paths import BASE, USER_DATA, WEB, INSTALL, INTERNAL
-VERSION="0.6.39"
+VERSION="0.6.40"
 ROOT=BASE
 DATA=json.loads((ROOT/'data.json').read_text(encoding='utf-8'))
 IDS={p['save_id'] for p in DATA['cards']}

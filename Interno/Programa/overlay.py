@@ -15,7 +15,10 @@ o controle "Transp." ao lado do botão do minimapa no mapa do navegador, sem rea
 O zoom ("overlay_zoom", 0.05 a 0.6) também muda na hora pelo controle "Zoom" do mapa no navegador.
 Os colecionáveis aparecem com os mesmos ícones do mapa (Mapa/icones_minimapa.png).
 "overlay_coletados": "verde" (coletados apagados com selo verde, padrão) ou "sumir" (escondidos).
+"overlay_so_no_jogo": true (padrão) só mostra o minimapa com o jogo ("processo") na frente; alt+tab esconde.
 "overlay_esconder_cenas": true (padrão) esconde o minimapa nas cenas de cinema (faixas pretas em cima e embaixo).
+"overlay_seguir_hud": true (padrão) também esconde quando o radar do jogo some da tela (cenas sem faixas, menus);
+só passa a valer depois de ver o radar do jogo uma vez, então quem joga sem o radar não é afetado.
 Todas as chaves são opcionais. Sem "overlay_x"/"overlay_y" a janela nasce à direita da tela principal, um pouco
 abaixo do meio. Para mudar o lugar, use o botão "Mover minimapa" no mapa: a janela passa a aceitar o mouse,
 você arrasta, e a posição é salva em "overlay_x"/"overlay_y". Com "overlay_clique_atravessa": false a janela
@@ -277,29 +280,66 @@ def tem_faixas_de_cena(img, ja_em_cena=False):
     return any(max(px[x, int(h * f)]) > 24 for f in (0.3, 0.5, 0.7) for x in xs)
 
 
+# Marcador do jogador no radar do jogo (canto inferior esquerdo): um anel branco no centro do radar.
+# Posição e raio em fração da tela (medidos em 2560x1440); o HUD do jogo escala com a altura.
+RADAR_X, RADAR_Y, RADAR_R = 243.6 / 2560, 1353.0 / 1440, 9.0 / 1440
+
+
+def tem_radar(img, W, H):
+    """img: recorte da tela centrado onde fica o marcador do jogador no radar do jogo (pixels reais).
+    O marcador é um disco liso (branco a pé, cinza-escuro em veículo) com contorno escuro em volta;
+    procura esse padrão numa folga de alguns pixels em volta do centro."""
+    import math, statistics
+    cinza = img.convert('L'); px = cinza.load(); w, h = cinza.size
+    k = H / 1440
+    raios = (8.75 * k, 10.75 * k, 14.5 * k)  # disco, contorno, mapa em volta
+    angulos = [(math.cos(a / 24 * 2 * math.pi), math.sin(a / 24 * 2 * math.pi)) for a in range(24)]
+    folga = max(2, round(4 * k))
+    def anel(cx, cy, r):
+        v = []
+        for c, s in angulos:
+            x, y = round(cx + r * c), round(cy + r * s)
+            if not (0 <= x < w and 0 <= y < h):
+                return None
+            v.append(px[x, y])
+        return v
+    for dy in range(-folga, folga + 1):
+        for dx in range(-folga, folga + 1):
+            cx, cy = w // 2 + dx, h // 2 + dy
+            disco, fora = anel(cx, cy, raios[0]), anel(cx, cy, raios[2])
+            # contorno: o anel mais escuro entre 10 e 12 px (a pé a sombra fica um pouco mais longe)
+            aneis = [anel(cx, cy, r * k) for r in (10.25, 10.5, 10.75, 11.0, 11.25, 11.5, 11.75)]
+            if disco is None or fora is None or None in aneis:
+                continue
+            contorno = min(aneis, key=statistics.mean)
+            md, mc, mf = statistics.mean(disco), statistics.mean(contorno), statistics.mean(fora)
+            if statistics.pstdev(disco) > 12 or mc > 60:
+                continue
+            # o contorno é bem mais escuro que o disco e que o mapa em volta (à noite disco e mapa ficam parecidos)
+            if md - mc > 120 or (md - mc > 20 and mf - mc > 20):
+                return True
+    return False
+
 class DetectorCena:
     # Olha a tela principal 2,5 vezes por segundo, numa linha própria; só lê a imagem, não guarda nada.
-    def __init__(self):
+    def __init__(self, usar_hud=True):
         self.em_cena = False
+        self.usar_hud = usar_hud
         self._parar = threading.Event()
         threading.Thread(target=self._rodar, daemon=True).start()
 
     @staticmethod
-    def faixa_da_tela():
-        # Copia só uma faixa vertical do meio da tela principal (metade da largura, reduzida 4x), direto
-        # pelo Windows: bem mais barato que capturar a tela toda.
+    def recorte_da_tela(x0, y0, larg, alt, w, h):
+        # Copia um retângulo da tela (reduzindo para w x h) direto pelo Windows.
         from PIL import Image
         u, g = ctypes.windll.user32, ctypes.windll.gdi32
-        W, H = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
-        x0, larg = W // 4, W // 2
-        w, h = larg // 4, H // 4
         tela = u.GetDC(0)
         dc = g.CreateCompatibleDC(tela)
         bmp = g.CreateCompatibleBitmap(tela, w, h)
         velho = g.SelectObject(dc, bmp)
         try:
-            g.SetStretchBltMode(dc, 3)  # COLORONCOLOR: pega pixels inteiros, preto continua 0
-            g.StretchBlt(dc, 0, 0, w, h, tela, x0, 0, larg, H, 0x00CC0020)
+            g.SetStretchBltMode(dc, 3)
+            g.StretchBlt(dc, 0, 0, w, h, tela, x0, y0, larg, alt, 0x00CC0020)
             class BMI(ctypes.Structure):
                 _fields_ = [('biSize', ctypes.c_uint32), ('biWidth', ctypes.c_int32), ('biHeight', ctypes.c_int32),
                             ('biPlanes', ctypes.c_uint16), ('biBitCount', ctypes.c_uint16), ('biCompression', ctypes.c_uint32),
@@ -313,24 +353,78 @@ class DetectorCena:
             g.DeleteObject(bmp); g.DeleteDC(dc); u.ReleaseDC(0, tela)
         return Image.frombuffer('RGB', (w, h), buf.raw, 'raw', 'BGRX', 0, 1)
 
+    @classmethod
+    def radar_visivel(cls):
+        W, H = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
+        lado = max(24, round(RADAR_R * H * 5))
+        x0, y0 = round(RADAR_X * W) - lado // 2, round(RADAR_Y * H) - lado // 2
+        return tem_radar(cls.recorte_da_tela(x0, y0, lado, lado, lado, lado), W, H)
+
+    @staticmethod
+    def faixa_da_tela():
+        # Copia só uma faixa vertical do meio da tela principal (metade da largura, reduzida 4x), direto
+        # pelo Windows: bem mais barato que capturar a tela toda.
+        u = ctypes.windll.user32
+        W, H = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+        x0, larg = W // 4, W // 2
+        return DetectorCena.recorte_da_tela(x0, 0, larg, H, larg // 4, H // 4)
+
     def _rodar(self):
         try:
             ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))  # pixels reais da tela
         except Exception:
             pass
         seguidas = 0
+        radar_ja_visto = False  # só confia no radar depois de vê-lo uma vez (outra resolução/HUD não esconde à toa)
         while not self._parar.wait(0.4):
             try:
                 achou = tem_faixas_de_cena(self.faixa_da_tela(), self.em_cena)
+                if self.usar_hud:
+                    radar = self.radar_visivel()
+                    radar_ja_visto = radar_ja_visto or radar
+                    achou = achou or (radar_ja_visto and not radar)
             except Exception:
                 achou = False
-            # Muda só depois de 2 leituras seguidas iguais, para não piscar.
+            # Muda só depois de leituras seguidas iguais, para não piscar: 3 para esconder (~1,2 s), 2 para voltar.
             seguidas = seguidas + 1 if achou != self.em_cena else 0
-            if seguidas >= 2:
+            if seguidas >= (3 if achou else 2):
                 self.em_cena, seguidas = achou, 0
 
     def close(self):
         self._parar.set()
+
+
+_nomes_por_pid = {}
+
+
+def programa_em_foco():
+    # Nome do executável (ex.: vodka.exe) da janela que está na frente, ou None se não der para saber.
+    try:
+        from ctypes import wintypes
+        u, k = ctypes.windll.user32, ctypes.windll.kernel32
+        hwnd = u.GetForegroundWindow()
+        if not hwnd:
+            return None
+        pid = wintypes.DWORD()
+        u.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        nome = _nomes_por_pid.get(pid.value)
+        if nome is None:
+            h = k.OpenProcess(0x1000, False, pid.value)  # só consultar o nome
+            if not h:
+                return None
+            try:
+                buf = ctypes.create_unicode_buffer(32768); n = wintypes.DWORD(len(buf))
+                if not k.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)):
+                    return None
+                nome = buf.value.replace('/', '\\').rsplit('\\', 1)[-1].lower()
+            finally:
+                k.CloseHandle(h)
+            if len(_nomes_por_pid) > 200:
+                _nomes_por_pid.clear()
+            _nomes_por_pid[pid.value] = nome
+        return nome
+    except Exception:
+        return None
 
 
 def aplicar_clique_atraves(hwnd, user32, alfa=1.0):
@@ -402,12 +496,12 @@ def main():
 
     janela = {'hwnd': None, 'alfa': opacidade(cfg)}
 
-    detector = DetectorCena() if cfg.get('overlay_esconder_cenas', True) else None
+    detector = DetectorCena(bool(cfg.get('overlay_seguir_hud', True))) if cfg.get('overlay_esconder_cenas', True) else None
 
     def aplicar_alfa(alfa):
         janela['alfa'] = alfa
-        if estado.get('cena') and not estado['mover']:
-            alfa = 0  # escondido durante cena de cinema
+        if (estado.get('cena') or estado.get('fora_do_jogo')) and not estado['mover']:
+            alfa = 0  # escondido: cena de cinema ou o jogo não está na frente
         if clique_atravessa and user32 and janela['hwnd']:
             try:
                 user32.SetLayeredWindowAttributes(janela['hwnd'], 0, int(255 * alfa), 0x2)
@@ -462,6 +556,16 @@ def main():
         if abs(z - estado['zoom']) > 1e-4:
             estado['zoom'] = z
             estado['fundo'] = FundoMapa(tam, z, estilo_mapa)
+        # Só aparece com o jogo na frente (alt+tab esconde). Sem jogo configurado, fica sempre visível.
+        jogo = str(cfg_atual.get('processo') or '').strip().lower()
+        if jogo and cfg_atual.get('overlay_so_no_jogo', True):
+            foco = programa_em_foco()
+            fora = foco is not None and foco != jogo
+        else:
+            fora = False
+        if fora != bool(estado.get('fora_do_jogo')):
+            estado['fora_do_jogo'] = fora
+            aplicar_alfa(janela['alfa'])
         cena = bool(detector and detector.em_cena)
         if cena != bool(estado.get('cena')):
             estado['cena'] = cena
@@ -470,7 +574,7 @@ def main():
         mover = bool(cfg_atual.get('overlay_mover'))
         if mover != estado['mover']:
             modo_mover(mover)
-        root.after(250 if (mover or detector) else 700, vigiar_config)
+        root.after(250, vigiar_config)
 
     root.after(1000, vigiar_config)
 
@@ -503,6 +607,7 @@ def main():
             except Exception as e:
                 print('[minimapa] Não foi possível trocar o modo de clique: ' + str(e), flush=True)
         root.configure(cursor='fleur' if ligar else '')
+        aplicar_alfa(janela['alfa'])  # no modo mover ele aparece mesmo fora do jogo ou em cena
         estado['ultimo_quadro'] = None  # redesenha para mostrar/tirar o aviso
 
     arraste = {}
@@ -600,7 +705,7 @@ def main():
 
     def desenhar():
         inicio = time.perf_counter()
-        if estado.get('cena') and not estado['mover']:
+        if (estado.get('cena') or estado.get('fora_do_jogo')) and not estado['mover']:
             root.after(100, desenhar)  # escondido: não gasta desenhando
             estado['ultimo_quadro'] = None
             return

@@ -209,3 +209,8 @@ v0.6.39 — SETA DE DIREÇÃO, MOVIMENTO LISO E MINIMAPA QUE SE MOVE
 - O minimapa agora abre à direita, um pouco abaixo do meio da tela, sem cobrir o que o jogo mostra no alto nem as opções de interação (Dançar, falar...) no rodapé.
 - Novo botão "Mover minimapa" (aparece com o minimapa ligado): arraste o minimapa para onde quiser por cima do jogo e clique em "Pronto, fixar aqui". A posição fica salva para as próximas vezes.
 - O minimapa some sozinho nas cenas de cinema (as com faixas pretas em cima e embaixo) e volta quando a cena acaba. Ele só olha uma faixa do meio da tela, sem pesar no jogo. Para desligar: "overlay_esconder_cenas": false em Dados/config.json.
+
+v0.6.40 — MINIMAPA SÓ NO JOGO E JUNTO COM O HUD
+- O minimapa só aparece com o jogo na frente: deu alt+tab para outro programa (inclusive o mapa), ele some; voltou para o jogo, ele volta. No modo "Mover minimapa" ele continua visível. Para desligar: "overlay_so_no_jogo": false em Dados/config.json.
+- Corrigido: ao ligar "Mover minimapa" durante uma cena de cinema, o minimapa continuava escondido.
+- O minimapa acompanha o HUD do jogo: quando o radar do jogo some (cenas sem faixas pretas, menus, mapa do jogo), ele some junto, e volta com o radar. Funciona a pé e em veículo. Quem joga com o radar do jogo desligado não é afetado: isso só passa a valer depois que o radar do jogo aparece na tela. Para desligar: "overlay_seguir_hud": false em Dados/config.json.

@@ -15,10 +15,11 @@ o controle "Transp." ao lado do botão do minimapa no mapa do navegador, sem rea
 O zoom ("overlay_zoom", 0.05 a 0.6) também muda na hora pelo controle "Zoom" do mapa no navegador.
 Os colecionáveis aparecem com os mesmos ícones do mapa (Mapa/icones_minimapa.png).
 "overlay_coletados": "verde" (coletados apagados com selo verde, padrão) ou "sumir" (escondidos).
-Todas as chaves são opcionais. Sem "overlay_x"/"overlay_y" a janela nasce à direita da tela principal,
-um pouco abaixo do topo. Com "overlay_clique_atravessa": false, em vez de clique-através, você pode
-arrastar a janela com o botão esquerdo para escolher o lugar; o canto final aparece no console
-para copiar em "overlay_x"/"overlay_y" depois.
+"overlay_esconder_cenas": true (padrão) esconde o minimapa nas cenas de cinema (faixas pretas em cima e embaixo).
+Todas as chaves são opcionais. Sem "overlay_x"/"overlay_y" a janela nasce à direita da tela principal, um pouco
+abaixo do meio. Para mudar o lugar, use o botão "Mover minimapa" no mapa: a janela passa a aceitar o mouse,
+você arrasta, e a posição é salva em "overlay_x"/"overlay_y". Com "overlay_clique_atravessa": false a janela
+aceita o mouse sempre e pode ser arrastada a qualquer momento.
 
 Feche esta janela de console (ou Ctrl+C) para encerrar o minimapa."""
 import ctypes, json, math, threading, time, urllib.request, urllib.error
@@ -73,6 +74,7 @@ class Fonte:
         self.lock = threading.Lock()
         self.gps = None
         self.manual = {}
+        self.alvo = None  # item que o F3 marcaria agora (o mapa informa): {'key','nome','categoria'}
         self.conectado = False
         self.parar = threading.Event()
         threading.Thread(target=self._gps_loop, daemon=True).start()
@@ -84,7 +86,7 @@ class Fonte:
             with self.lock:
                 self.conectado = g is not None
                 self.gps = g
-            self.parar.wait(.3)
+            self.parar.wait(1 / 30)  # posição e direção da câmera ~30x por segundo
 
     def _marcacoes_loop(self):
         while not self.parar.is_set():
@@ -92,11 +94,19 @@ class Fonte:
             if isinstance(v, dict) and isinstance(v.get('manual'), dict):
                 with self.lock:
                     self.manual = v['manual']
+            a = pedir_json(self.base + '/api/alvo')
+            if isinstance(a, dict):
+                with self.lock:
+                    self.alvo = a.get('alvo') if isinstance(a.get('alvo'), dict) else None
             self.parar.wait(.3)  # rapido: o F3 deve sumir com o item do minimapa quase na hora
 
     def estado(self):
         with self.lock:
             return self.conectado, self.gps, dict(self.manual)
+
+    def alvo_f3(self):
+        with self.lock:
+            return dict(self.alvo) if self.alvo else None
 
     def close(self):
         self.parar.set()
@@ -250,6 +260,79 @@ def opacidade(cfg):
     return 1 - max(0, min(80, t)) / 100
 
 
+def tem_faixas_de_cena(img, ja_em_cena=False):
+    """Cenas de cinema do jogo têm faixas de preto puro em cima e embaixo (cerca de 5% da altura cada).
+    Recebe a faixa do meio da tela (longe de contadores de FPS nos cantos) e olha duas linhas dentro de cada faixa.
+    Para entrar em cena exige também imagem visível no meio, para uma tela toda escura não esconder
+    o minimapa; para sair basta as faixas sumirem."""
+    w, h = img.size
+    px = img.load()
+    xs = range(0, w, max(1, w // 160))
+    def preta(y):
+        escuros = sum(1 for x in xs if max(px[x, y]) <= 6)
+        return escuros >= len(xs) * 0.97
+    faixas = all(preta(int(h * f)) for f in (0.012, 0.03, 0.97, 0.988))
+    if not faixas or ja_em_cena:
+        return faixas
+    return any(max(px[x, int(h * f)]) > 24 for f in (0.3, 0.5, 0.7) for x in xs)
+
+
+class DetectorCena:
+    # Olha a tela principal 2,5 vezes por segundo, numa linha própria; só lê a imagem, não guarda nada.
+    def __init__(self):
+        self.em_cena = False
+        self._parar = threading.Event()
+        threading.Thread(target=self._rodar, daemon=True).start()
+
+    @staticmethod
+    def faixa_da_tela():
+        # Copia só uma faixa vertical do meio da tela principal (metade da largura, reduzida 4x), direto
+        # pelo Windows: bem mais barato que capturar a tela toda.
+        from PIL import Image
+        u, g = ctypes.windll.user32, ctypes.windll.gdi32
+        W, H = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+        x0, larg = W // 4, W // 2
+        w, h = larg // 4, H // 4
+        tela = u.GetDC(0)
+        dc = g.CreateCompatibleDC(tela)
+        bmp = g.CreateCompatibleBitmap(tela, w, h)
+        velho = g.SelectObject(dc, bmp)
+        try:
+            g.SetStretchBltMode(dc, 3)  # COLORONCOLOR: pega pixels inteiros, preto continua 0
+            g.StretchBlt(dc, 0, 0, w, h, tela, x0, 0, larg, H, 0x00CC0020)
+            class BMI(ctypes.Structure):
+                _fields_ = [('biSize', ctypes.c_uint32), ('biWidth', ctypes.c_int32), ('biHeight', ctypes.c_int32),
+                            ('biPlanes', ctypes.c_uint16), ('biBitCount', ctypes.c_uint16), ('biCompression', ctypes.c_uint32),
+                            ('biSizeImage', ctypes.c_uint32), ('a', ctypes.c_int32), ('b', ctypes.c_int32),
+                            ('c', ctypes.c_uint32), ('d', ctypes.c_uint32)]
+            bmi = BMI(ctypes.sizeof(BMI), w, -h, 1, 32, 0, 0, 0, 0, 0, 0)
+            buf = ctypes.create_string_buffer(w * h * 4)
+            g.SelectObject(dc, velho)
+            g.GetDIBits(dc, bmp, 0, h, buf, ctypes.byref(bmi), 0)
+        finally:
+            g.DeleteObject(bmp); g.DeleteDC(dc); u.ReleaseDC(0, tela)
+        return Image.frombuffer('RGB', (w, h), buf.raw, 'raw', 'BGRX', 0, 1)
+
+    def _rodar(self):
+        try:
+            ctypes.windll.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))  # pixels reais da tela
+        except Exception:
+            pass
+        seguidas = 0
+        while not self._parar.wait(0.4):
+            try:
+                achou = tem_faixas_de_cena(self.faixa_da_tela(), self.em_cena)
+            except Exception:
+                achou = False
+            # Muda só depois de 2 leituras seguidas iguais, para não piscar.
+            seguidas = seguidas + 1 if achou != self.em_cena else 0
+            if seguidas >= 2:
+                self.em_cena, seguidas = achou, 0
+
+    def close(self):
+        self._parar.set()
+
+
 def aplicar_clique_atraves(hwnd, user32, alfa=1.0):
     GWL_EXSTYLE = -20
     WS_EX_LAYERED = 0x00080000
@@ -280,7 +363,7 @@ def main():
 
     cfg = config()
     tam = int(cfg.get('overlay_tam', TAM_PADRAO))
-    estado = {'zoom': ler_zoom(cfg), 'esconder': cfg.get('overlay_coletados') == 'sumir'}
+    estado = {'zoom': ler_zoom(cfg), 'esconder': cfg.get('overlay_coletados') == 'sumir', 'mover': False}
     porta = int(cfg.get('overlay_porta', 8765))
     clique_atravessa = bool(cfg.get('overlay_clique_atravessa', True))
     estilo_mapa = str(cfg.get('overlay_mapa', 'night'))
@@ -307,8 +390,9 @@ def main():
         except Exception:
             tela_w, tela_h = root.winfo_screenwidth(), root.winfo_screenheight()
         sx = sx if sx is not None else tela_w - tam - 24
-        # Um pouco abaixo do topo, para nao cobrir o indicador de procurado/estrelas do jogo.
-        sy = sy if sy is not None else round(tela_h * 0.28)
+        # À direita, terminando a 70% da altura: acima das opções de interação do jogo (Dançar, falar...),
+        # que sobem do rodapé quando há várias, e abaixo do que aparece no alto da tela.
+        sy = sy if sy is not None else round(tela_h * 0.70) - tam
     root.geometry(f'{tam}x{tam}+{sx}+{sy}')
 
     canvas = tk.Canvas(root, width=tam, height=tam, bg=PANEL, highlightthickness=0)
@@ -318,8 +402,12 @@ def main():
 
     janela = {'hwnd': None, 'alfa': opacidade(cfg)}
 
+    detector = DetectorCena() if cfg.get('overlay_esconder_cenas', True) else None
+
     def aplicar_alfa(alfa):
         janela['alfa'] = alfa
+        if estado.get('cena') and not estado['mover']:
+            alfa = 0  # escondido durante cena de cinema
         if clique_atravessa and user32 and janela['hwnd']:
             try:
                 user32.SetLayeredWindowAttributes(janela['hwnd'], 0, int(255 * alfa), 0x2)
@@ -374,32 +462,155 @@ def main():
         if abs(z - estado['zoom']) > 1e-4:
             estado['zoom'] = z
             estado['fundo'] = FundoMapa(tam, z, estilo_mapa)
-        root.after(700, vigiar_config)
+        cena = bool(detector and detector.em_cena)
+        if cena != bool(estado.get('cena')):
+            estado['cena'] = cena
+            print('[minimapa] ' + ('Cena de cinema: minimapa escondido.' if cena else 'Fim da cena: minimapa de volta.'), flush=True)
+            aplicar_alfa(janela['alfa'])
+        mover = bool(cfg_atual.get('overlay_mover'))
+        if mover != estado['mover']:
+            modo_mover(mover)
+        root.after(250 if (mover or detector) else 700, vigiar_config)
 
     root.after(1000, vigiar_config)
 
     root.after(150, aplicar_estilo_janela)
 
-    if not clique_atravessa:
-        arraste = {}
+    def salvar_posicao():
+        # Guarda o lugar escolhido em Dados/config.json, pelo Tracker (o mesmo que grava o resto das opções).
+        x, y = root.winfo_x(), root.winfo_y()
+        print(f'[minimapa] Posição salva: "overlay_x": {x}, "overlay_y": {y}', flush=True)
+        def enviar():
+            try:
+                pedido = urllib.request.Request(f'http://127.0.0.1:{porta}/api/overlay/config', method='POST',
+                                                data=json.dumps({'x': x, 'y': y}).encode(),
+                                                headers={'Content-Type': 'application/json'})
+                urllib.request.urlopen(pedido, timeout=3).read()
+            except (OSError, ValueError) as e:
+                print('[minimapa] Não foi possível salvar a posição: ' + str(e), flush=True)
+        threading.Thread(target=enviar, daemon=True).start()
 
-        def iniciar(e):
+    def modo_mover(ligar):
+        # "Mover minimapa" no mapa: a janela passa a aceitar o mouse para ser arrastada; ao terminar, volta a
+        # deixar os cliques passarem para o jogo.
+        estado['mover'] = ligar
+        hwnd = janela['hwnd']
+        if clique_atravessa and user32 and hwnd:
+            try:
+                GWL_EXSTYLE, WS_EX_TRANSPARENT = -20, 0x00000020
+                s = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+                user32.SetWindowLongW(hwnd, GWL_EXSTYLE, (s & ~WS_EX_TRANSPARENT) if ligar else (s | WS_EX_TRANSPARENT))
+            except Exception as e:
+                print('[minimapa] Não foi possível trocar o modo de clique: ' + str(e), flush=True)
+        root.configure(cursor='fleur' if ligar else '')
+        estado['ultimo_quadro'] = None  # redesenha para mostrar/tirar o aviso
+
+    arraste = {}
+
+    def iniciar(e):
+        if estado['mover'] or not clique_atravessa:
             arraste['x'] = e.x_root - root.winfo_x(); arraste['y'] = e.y_root - root.winfo_y()
 
-        def mover(e):
+    def mover(e):
+        if 'x' in arraste:
             root.geometry(f'+{e.x_root - arraste["x"]}+{e.y_root - arraste["y"]}')
 
-        def soltar(e):
-            print(f'[minimapa] Posição atual: "overlay_x": {root.winfo_x()}, "overlay_y": {root.winfo_y()}', flush=True)
+    def soltar(e):
+        if arraste.pop('x', None) is not None:
+            arraste.pop('y', None)
+            salvar_posicao()
 
-        canvas.bind('<Button-1>', iniciar)
-        canvas.bind('<B1-Motion>', mover)
-        canvas.bind('<ButtonRelease-1>', soltar)
+    canvas.bind('<Button-1>', iniciar)
+    canvas.bind('<B1-Motion>', mover)
+    canvas.bind('<ButtonRelease-1>', soltar)
+
+    cones = {}
+
+    fontes = {}
+
+    def escrever_alvo(alvo):
+        # Nome e categoria do item que o F3 vai marcar, no topo do minimapa (texto com sombra, sem caixa).
+        if not alvo:
+            return
+        import tkinter.font as tkfont
+        linhas = [(str(alvo.get('nome', '')), ('Segoe UI', 10, 'bold'), '#ffffff', 16),
+                  (str(alvo.get('categoria', '')), ('Segoe UI', 8), '#c7d3e3', 33)]
+        for texto, fonte_txt, cor, y in linhas:
+            if not texto:
+                continue
+            medida = fontes.get(fonte_txt)
+            if medida is None:  # uma por estilo, criada uma vez só
+                medida = fontes[fonte_txt] = tkfont.Font(root=root, family=fonte_txt[0], size=fonte_txt[1], weight=fonte_txt[2] if len(fonte_txt) > 2 else 'normal')
+            if medida.measure(texto) > tam - 20:  # não cabe: corta com reticências
+                while texto and medida.measure(texto + '…') > tam - 20:
+                    texto = texto[:-1]
+                texto = texto.rstrip() + '…'
+            for dx, dy in ((1, 1), (-1, 1), (1, -1), (-1, -1), (0, 2)):
+                canvas.create_text(tam / 2 + dx, y + dy, text=texto, fill='#05080d', font=fonte_txt)
+            canvas.create_text(tam / 2, y, text=texto, fill=cor, font=fonte_txt)
+
+    def suavizar_pos(x, y):
+        # Mesmo princípio da seta: o mapa desliza até a posição lida. Teleporte (mais de 150 m) pula direto.
+        v = estado.get('pos_visto')
+        if v is None or math.hypot(x - v[0], y - v[1]) > 150:
+            v = (x, y)
+        else:
+            v = (v[0] + (x - v[0]) * 0.4, v[1] + (y - v[1]) * 0.4)
+            if math.hypot(x - v[0], y - v[1]) < 0.05:
+                v = (x, y)
+        estado['pos_visto'] = v
+        return v
+
+    def suavizar_rumo(alvo):
+        # Anda uma parte do caminho até a direção lida a cada quadro (pelo lado mais curto): giro contínuo, sem pulos.
+        if alvo is None:
+            estado['rumo_visto'] = None
+            return None
+        v = estado.get('rumo_visto')
+        if v is None:
+            v = alvo
+        else:
+            d = (alvo - v + 540) % 360 - 180
+            v = alvo if abs(d) < 0.5 else (v + d * 0.45) % 360
+        estado['rumo_visto'] = v
+        return v
+
+    def imagem_cone(graus, andando):
+        # Cone semitransparente (o Tk não tem transparência em formas; uma imagem com alfa tem). Guardado por ângulo.
+        chave = (int(round(graus / 2)) * 2 % 360, andando)
+        if chave in cones:
+            return cones[chave]
+        try:
+            from PIL import Image, ImageDraw, ImageTk
+        except ImportError:
+            return None
+        R, lado = 54, 54 * 2 + 2
+        img = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        forte = 200 if andando else 110
+        ini, fim = -90 + chave[0] - 28, -90 + chave[0] + 28  # PIL: 0° = leste, sentido horário
+        for i in range(R, 6, -2):  # degradê: mais forte perto do ponto
+            a = int(forte * (0.3 + 0.7 * (1 - i / R)))
+            d.pieslice((lado / 2 - i, lado / 2 - i, lado / 2 + i, lado / 2 + i), ini, fim, fill=(96, 165, 250, a))
+        cones[chave] = ImageTk.PhotoImage(img)
+        return cones[chave]
 
     def found(p):
         return bool(fonte.estado()[2].get(p.get('key')))
 
     def desenhar():
+        inicio = time.perf_counter()
+        if estado.get('cena') and not estado['mover']:
+            root.after(100, desenhar)  # escondido: não gasta desenhando
+            estado['ultimo_quadro'] = None
+            return
+        # Nada mudou desde o último quadro (e nada está animando)? Não redesenha: parado, o custo fica perto de zero.
+        assinatura = (fonte.estado(), fonte.alvo_f3(), estado['esconder'], estado['zoom'], id(estado['fundo']))
+        if not estado.get('animando') and assinatura == estado.get('ultimo_quadro'):
+            root.after(50, desenhar)
+            return
+        estado['ultimo_quadro'] = assinatura
+        mexendo = False
         canvas.delete('all')
         conectado, gps, _ = fonte.estado()
         if not conectado:
@@ -407,7 +618,9 @@ def main():
         elif not gps or not gps.get('ok'):
             canvas.create_text(tam / 2, tam / 2, text='Sem posição de GPS', fill=MUTED, font=('Segoe UI', 9))
         else:
-            px0, py0 = gps['position']['x'], gps['position']['y']
+            alvo_x, alvo_y = gps['position']['x'], gps['position']['y']
+            px0, py0 = suavizar_pos(alvo_x, alvo_y)
+            mexendo = (px0, py0) != (alvo_x, alvo_y)
             zoom, fundo = estado['zoom'], estado['fundo']
             manual = fonte.estado()[2]
             visiveis = []
@@ -429,15 +642,49 @@ def main():
                 for x, y, p, achado in visiveis:
                     r = 4
                     canvas.create_oval(x - r, y - r, x + r, y + r, fill=OK if achado else PENDENTE, outline='#132030', width=1)
+            alvo = fonte.alvo_f3()
+            if alvo:
+                # Anel em volta do item que o F3 vai marcar.
+                for x, y, p, achado in visiveis:
+                    if p.get('key') == alvo.get('key'):
+                        canvas.create_oval(x - 14, y - 14, x + 14, y + 14, outline='#ffffff', width=2)
+                        break
+            rumo = suavizar_rumo(gps.get('heading'))
+            mexendo = mexendo or (rumo is not None and rumo != gps.get('heading'))
+            if rumo is not None:
+                # Direção pelo movimento (0° = norte, horário): cone de visão + ponta de seta fora do ponto.
+                c = tam / 2
+                cone = imagem_cone(rumo, bool(gps.get('moving')) or gps.get('heading_source') == 'camera')
+                if cone is not None:
+                    canvas.create_image(c, c, image=cone)
+                r = math.radians(rumo); cs, sn = math.cos(r), math.sin(r)
+                pts = []
+                for x, y in ((0, -19), (-7, -9), (7, -9)):
+                    pts += [c + x * cs - y * sn, c + x * sn + y * cs]
+                canvas.create_polygon(pts, fill='#ffffff', outline=PLAYER, width=2, joinstyle='round')
             canvas.create_oval(tam / 2 - 6, tam / 2 - 6, tam / 2 + 6, tam / 2 + 6, fill=PLAYER, outline='#ffffff', width=2)
+        if conectado and gps and gps.get('ok'):
+            escrever_alvo(fonte.alvo_f3())
+        if estado['mover']:
+            # Faixa de aviso enquanto o minimapa pode ser arrastado.
+            canvas.create_rectangle(0, tam - 52, tam, tam, fill='#0b1018', outline='', stipple='')
+            canvas.create_text(tam / 2, tam - 34, text='Arraste para mover', fill='#ffffff', font=('Segoe UI', 10, 'bold'))
+            canvas.create_text(tam / 2, tam - 16, text='Clique em "Pronto" no mapa para fixar', fill='#c7d3e3', font=('Segoe UI', 8))
+            canvas.create_rectangle(3, 3, tam - 3, tam - 3, outline='#40d6a2', width=2, dash=(6, 4))
         borda()
-        root.after(300, desenhar)
+        # 60 quadros por segundo só enquanto a seta gira ou o mapa desliza; parado, 20 por segundo (sem remontar o mapa, quase sem custo).
+        # Uma leitura nova do jogo muda o alvo, e o próximo quadro já volta para 60.
+        estado['animando'] = mexendo
+        gasto = (time.perf_counter() - inicio) * 1000
+        root.after(max(1, int((16 if mexendo else 50) - gasto)), desenhar)
 
     desenhar()
     try:
         root.mainloop()
     finally:
         fonte.close()
+        if detector:
+            detector.close()
 
 
 if __name__ == '__main__':

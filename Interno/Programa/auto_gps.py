@@ -177,8 +177,49 @@ class WindowsMemory:
             a=end
 
 
+# Direção da câmera (para onde o jogador está olhando): vetor unitário (x, y) a +0x380 do endereço da posição.
+# Achado gravando a memória com o jogo aberto: parado e girando só a câmera, ele dá voltas completas; andando,
+# acompanha o movimento. Se não parecer um vetor unitário, cai no cálculo pelo movimento (classe Rumo).
+CAMERA_OFFSET = 0x380
+
+
+def direcao_camera(mem, address):
+    raw = mem.read(address + CAMERA_OFFSET, 8)
+    if raw is None:
+        return None
+    x, y = struct.unpack('<ff', raw)
+    if not (math.isfinite(x) and math.isfinite(y)) or abs(math.hypot(x, y) - 1) > 0.05:
+        return None
+    return round(math.degrees(math.atan2(x, y)) % 360, 1)
+
+
+class Rumo:
+    """Direção do personagem calculada pelo movimento (o jogo não guarda a direção junto da posição).
+    0° = norte (para cima no mapa), sentido horário. Parado: mantém a última direção."""
+    MIN_DIST = 1.5     # metros andados antes de confiar na direção (evita tremer parado)
+    JANELA = 1.2       # segundos de histórico usados no cálculo
+    SALTO = 150        # metros de uma leitura para outra = teleporte/carregamento: recomeça
+    def __init__(self):
+        self.hist = []; self.graus = None
+    def atualizar(self, pos, agora=None):
+        agora = time.monotonic() if agora is None else agora
+        x, y = pos['x'], pos['y']
+        if self.hist and math.hypot(x - self.hist[-1][1], y - self.hist[-1][2]) > self.SALTO:
+            self.hist.clear()
+        self.hist.append((agora, x, y))
+        while len(self.hist) > 2 and agora - self.hist[1][0] >= self.JANELA:
+            self.hist.pop(0)
+        t0, x0, y0 = self.hist[0]
+        dx, dy = x - x0, y - y0
+        andando = math.hypot(dx, dy) >= self.MIN_DIST
+        if andando:
+            self.graus = round(math.degrees(math.atan2(dx, dy)) % 360, 1)
+            self.hist = [h for h in self.hist if agora - h[0] < self.JANELA / 2] or [self.hist[-1]]
+        return self.graus, andando
+
+
 class AutoGPS:
-    def __init__(self,api=None,retry=5,poll_interval=.25,allow_full=False,processo=None):
+    def __init__(self,api=None,retry=5,poll_interval=1/30,allow_full=False,processo=None):
         self.lock=threading.Lock();self.stop=threading.Event();self.restart=threading.Event();self.retry=retry;self.interval=poll_interval
         self.allow_full=allow_full
         self.processo=normalizar_processo(processo)
@@ -248,11 +289,15 @@ class AutoGPS:
                               (', '.join(f'{a:X}' for a in hits[:30]) if hits else 'nenhum'),flush=True)
                         if hits is None or not mem.alive() or self.stop.is_set() or self.restart.is_set():break
                         if len(hits)==1:
-                            a=hits[0];completas_vazias=0;proxima_completa=0.0
+                            a=hits[0];completas_vazias=0;proxima_completa=0.0;rumo=Rumo()
                             while not self.stop.is_set() and not self.restart.is_set() and mem.alive():
                                 pos=candidate(mem,a)
                                 if pos is None:break
-                                self.set(ok=True,position=pos,pid=pid,address=f'{a:X}',matches=count,candidates=1,scope=scope)
+                                graus,andando=rumo.atualizar(pos)
+                                camera=direcao_camera(mem,a)
+                                fonte='camera' if camera is not None else 'movimento'
+                                if camera is not None:graus=camera
+                                self.set(ok=True,position=pos,heading=graus,heading_source=fonte,moving=andando,pid=pid,address=f'{a:X}',matches=count,candidates=1,scope=scope)
                                 if self.stop.wait(self.interval):break
                             if self.stop.is_set() or self.restart.is_set() or not mem.alive():break
                             message='GPS indisponível. Aguardando nova verificação…'

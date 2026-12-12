@@ -199,3 +199,13 @@ v0.6.38 — INSTALADOR EM 3 IDIOMAS, F3 INSTANTÂNEO E BARRA DE TAREFAS
 - Barra de tarefas: a janela aberta usa o ícone do Leonida (não o do Python) e se junta ao atalho fixado. Atalhos antigos são ajustados sozinhos na primeira abertura.
 - GPS mais calmo enquanto o personagem não carrega: a busca completa na memória do jogo (~1 min) não se repete sem parar; espera 1, 2, 4 e no máximo 5 minutos entre tentativas. A busca rápida continua a cada 5 s, então ao entrar na partida a posição aparece logo.
 - Painel do GPS sem números técnicos (MiB lidos, PID, assinaturas): mostra só "Procurando sua posição no jogo…" ou "Aguardando o personagem carregar…".
+
+v0.6.39 — SETA DE DIREÇÃO, MOVIMENTO LISO E MINIMAPA QUE SE MOVE
+- Seta de direção no mapa e no minimapa: cone azul e ponta branca no ponto do personagem, mostrando para onde você está olhando (direção da câmera, lida da memória do jogo a +0x380 da posição). Atualiza junto com a câmera, mesmo parado. Se essa leitura falhar, usa a direção do movimento.
+- Movimento liso: o GPS lê a posição e a câmera ~30 vezes por segundo (antes 4), e o mapa e o minimapa deslizam o ponto do personagem e giram a seta entre uma leitura e outra, sem pulos.
+- Minimapa a 60 quadros por segundo enquanto a seta gira ou o mapa desliza; parado, não redesenha (uso do processador perto de zero).
+- Minimapa mostra no topo o nome e a categoria do colecionável que o F3 vai marcar (o aberto no mapa ou o mais perto, até 50 m), com um anel branco em volta dele. Sem item ao alcance, o topo fica limpo.
+- Nomes em português iguais aos do jogo: peixes e "Locais de Pesca", meditações, descobertas subaquáticas, Locais de WAiNK, Geografias do Lixo, revistas, Tesouros do Kenton, saltos, Voos de Faca e várias categorias do mapa (Estandes de tiro, Caixas eletrônicos, Postos de gasolina...). Os nomes foram tirados dos textos do próprio jogo em português; o que não aparece no jogo continua no original. Nomes longos no minimapa terminam em reticências se não couberem.
+- O minimapa agora abre à direita, um pouco abaixo do meio da tela, sem cobrir o que o jogo mostra no alto nem as opções de interação (Dançar, falar...) no rodapé.
+- Novo botão "Mover minimapa" (aparece com o minimapa ligado): arraste o minimapa para onde quiser por cima do jogo e clique em "Pronto, fixar aqui". A posição fica salva para as próximas vezes.
+- O minimapa some sozinho nas cenas de cinema (as com faixas pretas em cima e embaixo) e volta quando a cena acaba. Ele só olha uma faixa do meio da tela, sem pesar no jogo. Para desligar: "overlay_esconder_cenas": false em Dados/config.json.

@@ -8,7 +8,7 @@ from gps import GPS
 from auto_gps import AutoGPS, normalizar_processo
 from hotkey import Hotkey
 from app_paths import BASE, USER_DATA, WEB, INSTALL, INTERNAL
-VERSION="0.6.38"
+VERSION="0.6.39"
 ROOT=BASE
 DATA=json.loads((ROOT/'data.json').read_text(encoding='utf-8'))
 IDS={p['save_id'] for p in DATA['cards']}
@@ -194,6 +194,9 @@ def coletados_overlay():
     except (OSError,ValueError,AttributeError):c='verde'
     return c if c in ('verde','sumir') else 'verde'
 
+def mover_overlay():
+    try:return bool(json.loads((USER_DATA/'config.json').read_text(encoding='utf-8')).get('overlay_mover',False))
+    except (OSError,ValueError,AttributeError):return False
 def zoom_overlay():
     try:z=float(json.loads((USER_DATA/'config.json').read_text(encoding='utf-8')).get('overlay_zoom',0.16))
     except (OSError,ValueError,AttributeError,TypeError):z=0.16
@@ -243,7 +246,7 @@ class Overlay:
     def ligar(self):
         with self.lock:
             if self.proc is not None and self.proc.poll() is None:return True,None
-            gravar_config(overlay_porta=self.porta)
+            gravar_config(overlay_porta=self.porta,overlay_mover=False)
             try:
                 kwargs={'cwd':str(OVERLAY_PATH.parent)}
                 exe=Path(sys.executable)
@@ -381,6 +384,8 @@ class Atualizacao:
             print('[atualizacao] erro: '+repr(e),flush=True)
             self._set(estado='erro',erro='download falhou: '+str(e))
 
+# Item que o F3 marcaria agora (aberto no mapa ou o mais perto), informado pelo mapa; o minimapa mostra o nome.
+ALVO_F3={'alvo':None}
 ULTIMA_PAGINA=[0.0]  # momento da ultima consulta da pagina do mapa (/api/state)
 
 def preparar_log(nome):
@@ -487,6 +492,8 @@ def main():
                 self.send_response(200);self.send_header('Content-Type','image/webp')
                 self.send_header('Cache-Control','public, max-age=604800');self.send_header('X-Tile',how)
                 self.end_headers();self.wfile.write(data);return
+            elif self.path=='/api/alvo':
+                content=json.dumps(ALVO_F3,ensure_ascii=False).encode();mime='application/json; charset=utf-8'
             elif self.path=='/api/marcacoes':
                 f=arquivo_marcacoes(perfis.atual())
                 content=f.read_bytes() if f.is_file() else b'null';mime='application/json; charset=utf-8'
@@ -496,7 +503,7 @@ def main():
             elif self.path in ('/api/atualizacao','/api/atualizacao?verificar=1'):
                 atualizacao.verificar(forcar=self.path.endswith('=1'))
                 content=json.dumps(atualizacao.status(),ensure_ascii=False).encode();mime='application/json; charset=utf-8'
-            elif self.path=='/api/overlay':content=json.dumps({'ligado':overlay.ligado(),'transparencia':transparencia_overlay(),'zoom':zoom_overlay(),'coletados':coletados_overlay()}).encode();mime='application/json; charset=utf-8'
+            elif self.path=='/api/overlay':content=json.dumps({'ligado':overlay.ligado(),'transparencia':transparencia_overlay(),'zoom':zoom_overlay(),'coletados':coletados_overlay(),'mover':mover_overlay()}).encode();mime='application/json; charset=utf-8'
             elif self.path in ('/data.json','/icon_manifest.json'):content=((ROOT if self.path=='/data.json' else WEB)/self.path[1:]).read_bytes();mime='application/json; charset=utf-8'
             elif self.path.startswith('/icons/') and self.path.count('/')==2 and self.path.endswith('.svg'):
                 name=self.path.split('/')[-1]
@@ -521,6 +528,14 @@ def main():
                 else:
                     content=json.dumps({'ok':False,'erro':'Troca de executável não se aplica neste modo de GPS.'},ensure_ascii=False).encode()
                 self.send_response(200);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(content);return
+            if self.path=='/api/alvo':
+                try:
+                    n=int(self.headers.get('Content-Length','0'))
+                    d=json.loads(self.rfile.read(n)) if 0<n<=2048 else {}
+                    a=d.get('alvo')
+                    ALVO_F3['alvo']=None if not isinstance(a,dict) else {k:str(a.get(k,''))[:120] for k in ('key','nome','categoria')}
+                except (ValueError,TypeError):self.send_error(400);return
+                self.send_response(204);self.send_header('Cache-Control','no-store');self.end_headers();return
             if self.path=='/api/perfil':
                 try:
                     n=int(self.headers.get('Content-Length','0'))
@@ -559,6 +574,13 @@ def main():
                     if 'coletados' in d:
                         if d['coletados'] not in ('verde','sumir'):raise ValueError
                         novo['overlay_coletados']=d['coletados']
+                    if 'mover' in d:
+                        if not isinstance(d['mover'],bool):raise ValueError
+                        novo['overlay_mover']=d['mover']
+                    if 'x' in d or 'y' in d:
+                        x,y=int(d['x']),int(d['y'])
+                        if not (-20000<=x<=20000 and -20000<=y<=20000):raise ValueError
+                        novo['overlay_x'],novo['overlay_y']=x,y
                     if not novo:raise ValueError
                 except (ValueError,TypeError,KeyError):self.send_error(400);return
                 gravar_config(**novo)

@@ -5,7 +5,7 @@ navegador. Por padrão a janela deixa os cliques do mouse passarem direto para o
 então ela nunca atrapalha a mira nem os cliques — só aparece.
 
 Posição, tamanho e o resto são ajustáveis em Dados/config.json:
-  {"overlay_x": 1500, "overlay_y": 400, "overlay_tam": 260, "overlay_zoom": 0.16,
+  {"overlay_x": 1500, "overlay_y": 400, "overlay_tam": 300, "overlay_zoom": 0.16,
    "overlay_clique_atravessa": true, "overlay_porta": 8765,
    "overlay_mapa": "night", "overlay_transparencia": 30}
 "overlay_mapa" escolhe o fundo: "night" (noturno, padrão), "day" (diurno) ou "nenhum" (só os pontos).
@@ -36,6 +36,8 @@ TILES = USER_DATA / 'tiles'
 ATLAS = WEB / 'icones_minimapa.png'
 ATLAS_INDICE = WEB / 'icones_minimapa.json'
 ICONE = 18  # tamanho dos icones no minimapa, em pixels
+TAM_PADRAO = 300  # lado do minimapa, em pixels (overlay_tam muda)
+RAIO = 16  # cantos arredondados da janela, em pixels
 MUNDO = 16384  # o mapa vai de -16384 a 16384 nos dois eixos (igual ao mapa no navegador)
 
 
@@ -90,7 +92,7 @@ class Fonte:
             if isinstance(v, dict) and isinstance(v.get('manual'), dict):
                 with self.lock:
                     self.manual = v['manual']
-            self.parar.wait(2)
+            self.parar.wait(.3)  # rapido: o F3 deve sumir com o item do minimapa quase na hora
 
     def estado(self):
         with self.lock:
@@ -277,7 +279,7 @@ def main():
     import tkinter as tk
 
     cfg = config()
-    tam = int(cfg.get('overlay_tam', 260))
+    tam = int(cfg.get('overlay_tam', TAM_PADRAO))
     estado = {'zoom': ler_zoom(cfg), 'esconder': cfg.get('overlay_coletados') == 'sumir'}
     porta = int(cfg.get('overlay_porta', 8765))
     clique_atravessa = bool(cfg.get('overlay_clique_atravessa', True))
@@ -309,7 +311,7 @@ def main():
         sy = sy if sy is not None else round(tela_h * 0.28)
     root.geometry(f'{tam}x{tam}+{sx}+{sy}')
 
-    canvas = tk.Canvas(root, width=tam, height=tam, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+    canvas = tk.Canvas(root, width=tam, height=tam, bg=PANEL, highlightthickness=0)
     canvas.pack()
     estado['fundo'] = FundoMapa(tam, estado['zoom'], estilo_mapa)
     icones = Icones()
@@ -329,6 +331,20 @@ def main():
             except Exception:
                 pass
 
+    def arredondar(hwnd):
+        # Recorta a janela com cantos arredondados (o Windows passa a desenhar só dentro dessa forma).
+        try:
+            rgn = ctypes.windll.gdi32.CreateRoundRectRgn(0, 0, tam + 1, tam + 1, RAIO * 2, RAIO * 2)
+            user32.SetWindowRgn(hwnd, rgn, True)
+        except Exception as e:
+            print('[minimapa] Sem cantos arredondados: ' + str(e), flush=True)
+
+    def borda():
+        # Contorno que acompanha os cantos arredondados.
+        r, a, b = RAIO, 0.5, tam - 1.5
+        pts = [a + r, a, b - r, a, b, a, b, a + r, b, b - r, b, b, b - r, b, a + r, b, a, b, a, b - r, a, a + r, a, a]
+        canvas.create_polygon(pts, smooth=True, fill='', outline=LINE, width=2)
+
     def aplicar_estilo_janela():
         if not user32:
             aplicar_alfa(janela['alfa'])
@@ -337,6 +353,7 @@ def main():
             root.update_idletasks()
             hwnd = user32.GetParent(root.winfo_id()) or root.winfo_id()
             janela['hwnd'] = hwnd
+            arredondar(hwnd)
             if clique_atravessa:
                 aplicar_clique_atraves(hwnd, user32, janela['alfa'])
                 print('[minimapa] Clique-através ligado: a janela não responde ao mouse.', flush=True)
@@ -413,6 +430,7 @@ def main():
                     r = 4
                     canvas.create_oval(x - r, y - r, x + r, y + r, fill=OK if achado else PENDENTE, outline='#132030', width=1)
             canvas.create_oval(tam / 2 - 6, tam / 2 - 6, tam / 2 + 6, tam / 2 + 6, fill=PLAYER, outline='#ffffff', width=2)
+        borda()
         root.after(300, desenhar)
 
     desenhar()

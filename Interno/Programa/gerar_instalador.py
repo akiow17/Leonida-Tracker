@@ -12,7 +12,7 @@ PASTA_ZIP = 'Leonida Tracker - Instalador'
 ARQUIVOS = [
     'Interno/Programa/app_paths.py', 'Interno/Programa/auto_gps.py', 'Interno/Programa/gps.py',
     'Interno/Programa/hotkey.py', 'Interno/Programa/overlay.py', 'Interno/Programa/tracker.py',
-    'Interno/Programa/atualizador.py', 'Interno/atualizacao.json',
+    'Interno/Programa/atualizador.py', 'Interno/Programa/identidade_windows.py', 'Interno/atualizacao.json',
     'Interno/Base/data.json', 'Interno/requirements.txt',
     'Interno/Mapa/index.html', 'Interno/Mapa/icon_manifest.json', 'Interno/Mapa/icones_minimapa.png',
     'Interno/Mapa/icones_minimapa.json', 'Interno/Mapa/leonida.ico', 'Interno/Mapa/icons/LICENSE',
@@ -48,7 +48,11 @@ def main():
     inst = INTERNAL / 'Instalador'
     for nome, destino in (('Instalar Leonida Tracker.bat', 'Instalar Leonida Tracker.bat'),
                           ('LEIA-ME instalacao.txt', 'LEIA-ME.txt'),
-                          ('LEIA-ME usuario.txt', 'app/LEIA-ME.txt')):
+                          ('README install.txt', 'README.txt'),
+                          ('LEEME instalacion.txt', 'LEEME.txt'),
+                          ('LEIA-ME usuario.txt', 'app/LEIA-ME.txt'),
+                          ('README user.txt', 'app/README.txt'),
+                          ('LEEME usuario.txt', 'app/LEEME.txt')):
         f = inst / nome
         (itens.append((f, f'{PASTA_ZIP}/{destino}')) if f.is_file() else faltando.append('Interno/Instalador/' + nome))
 

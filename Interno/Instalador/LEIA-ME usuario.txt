@@ -21,7 +21,10 @@ MINIMAPA
 ATUALIZAÇÕES
 - Quando sai uma versão nova, o botão no topo do mapa fica verde: "Atualizar para vX". Clique, veja o que mudou e
   confirme: o Tracker baixa, fecha, atualiza e abre de novo sozinho. Suas marcações não são alteradas.
-- Para procurar na hora, clique em "Atualizações".
+- Para procurar na hora, clique em "Verificar atualizações".
+
+IDIOMA
+- O Tracker abre no idioma do Windows (português, inglês ou espanhol). Para trocar, use o globo no canto superior direito.
 
 ARQUIVOS
 - Suas marcações e configurações ficam na pasta Dados. Se algo der errado, os arquivos Dados\tracker.log

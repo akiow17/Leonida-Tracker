@@ -1,0 +1,34 @@
+LEONIDA TRACKER — CÓMO USARLO
+
+ABRIR
+- Ábrelo con el acceso directo "Leonida Tracker" (Escritorio o menú Inicio). El mapa se abre en su propia ventana.
+- Cerrar la ventana del mapa cierra el Tracker y el minimapa.
+
+GPS (TU POSICIÓN EN EL MAPA)
+- Abre el juego y el Tracker. El panel del GPS, en la esquina del mapa, indica cuando se encontró tu posición.
+- Escribe el nombre del ejecutable del juego (ej.: vodka.exe) en el panel del GPS y haz clic en "Cambiar juego".
+
+MARCAR RECOGIDOS
+- Haz clic en un coleccionable del mapa para abrir sus detalles y marcarlo como completado.
+- O, en el juego, pulsa F3 cerca del elemento que está abierto en el mapa.
+- "Empezar de cero" (debajo del progreso) desmarca todo; se guarda una copia de tus marcas en la carpeta Dados.
+
+MINIMAPA
+- Botón "Minimapa" en la barra del mapa: abre una ventanita encima del juego (juega en modo ventana sin bordes).
+- "Transp." hace el minimapa transparente, "Zoom" acerca o aleja, y puedes elegir si los recogidos
+  aparecen en verde o desaparecen. Todo cambia al instante.
+
+ACTUALIZACIONES
+- Cuando sale una versión nueva, el botón de arriba del mapa se pone verde: "Actualizar a vX". Haz clic, mira qué cambió
+  y confirma: el Tracker descarga, se cierra, se actualiza y vuelve a abrirse solo. Tus marcas no se modifican.
+- Para buscar en el momento, haz clic en "Buscar actualizaciones".
+
+IDIOMA
+- El Tracker se abre en el idioma de Windows (español, inglés o portugués). Para cambiarlo, usa el globo de la esquina superior derecha.
+
+ARCHIVOS
+- Tus marcas y ajustes se guardan en la carpeta Dados. Si algo sale mal, los archivos Dados\tracker.log
+  y Dados\minimapa.log explican qué pasó.
+
+CRÉDITOS
+- Mapa: Open GTA 6 Map (CC BY 4.0). Iconos: Lucide (ISC). Detalles en Interno\Documentacao\ICONES-CREDITOS.txt.

@@ -14,6 +14,11 @@ CHUNK = 4 * 1024 * 1024
 QUICK_RANGE = (0x12C000000, 0x130000000)
 WIDE_RANGE = (0x100000000, 0x200000000)
 SEM_PROCESSO = 'Digite o executável do jogo abaixo'
+PROCURANDO = 'Procurando sua posição no jogo…'
+ESPERANDO_PERSONAGEM = 'Aguardando o personagem carregar…'
+# Busca completa (lê toda a memória do jogo, ~1 min): quando a rápida falha 3 vezes. Se a completa também
+# não achar nada (ex.: ainda no menu), a próxima espera mais: 1, 2, 4 e no máximo 5 minutos.
+PAUSA_COMPLETA = (60, 120, 240, 300)
 PROCESSO_RE = re.compile(r'^[a-z0-9_.\- ]{1,64}$')
 
 
@@ -222,22 +227,28 @@ class AutoGPS:
                     # Busca completa: sob pedido explicito (--gps-ampla) na abertura do processo, e depois
                     # automaticamente se a rapida errar repetidas vezes (posicao saiu da faixa conhecida,
                     # ex. apos carregamento, viagem rapida, respawn) - nao fica presa pra sempre esperando.
-                    full=self.allow_full;faltas=0
+                    full=self.allow_full;faltas=0;completas_vazias=0;proxima_completa=0.0
                     while not self.stop.is_set() and not self.restart.is_set() and mem.alive():
                         def progress(scope,n,h,b,k,t):
-                            self.set(error=f'Busca {scope}: {n} assinaturas / {h} candidatos',pid=pid,
+                            self.set(error=PROCURANDO,pid=pid,
                                      matches=n,candidates=h,scope=scope,scanned_mib=round(b/1048576),
                                      skipped_mib=round(k/1048576),elapsed=round(t,1),searching=True)
-                        hits,count,scope=locate(mem,self.stop,progress,allow_full=full or faltas>=3)
+                        completa_ok=full or (faltas>=3 and time.monotonic()>=proxima_completa)
+                        hits,count,scope=locate(mem,self.stop,progress,allow_full=completa_ok)
                         full=False
-                        if scope=='completa':faltas=0
+                        if scope=='completa':
+                            faltas=0
+                            if hits:completas_vazias=0
+                            elif hits is not None:
+                                proxima_completa=time.monotonic()+PAUSA_COMPLETA[min(completas_vazias,len(PAUSA_COMPLETA)-1)]
+                                completas_vazias+=1
                         elif hits is not None and not hits:faltas+=1
                         else:faltas=0
                         print(f'[GPS] PID {pid:X} | busca {scope} | {count} assinaturas | candidatos: '+
                               (', '.join(f'{a:X}' for a in hits[:30]) if hits else 'nenhum'),flush=True)
                         if hits is None or not mem.alive() or self.stop.is_set() or self.restart.is_set():break
                         if len(hits)==1:
-                            a=hits[0]
+                            a=hits[0];completas_vazias=0;proxima_completa=0.0
                             while not self.stop.is_set() and not self.restart.is_set() and mem.alive():
                                 pos=candidate(mem,a)
                                 if pos is None:break
@@ -248,7 +259,7 @@ class AutoGPS:
                         elif hits:
                             message=f'{len(hits)} candidatos GPS. Aguardando posição única…'
                         else:
-                            message='Aguardando personagem carregar…'
+                            message=ESPERANDO_PERSONAGEM
                         self.set(error=message,pid=pid,matches=count,candidates=len(hits),scope='aguardando carregamento',
                                  waiting=True,retry_seconds=self.retry,searching=False)
                         if not self.wait_probe(mem,self.retry):break

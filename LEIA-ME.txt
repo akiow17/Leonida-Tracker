@@ -98,7 +98,7 @@ Por padrão a janela deixa os cliques do mouse passarem direto para o jogo (cliq
 AJUSTES (opcionais, em Dados\config.json)
 {"overlay_x": 1500, "overlay_y": 40, "overlay_tam": 260, "overlay_zoom": 0.22, "overlay_raio": 300, "overlay_clique_atravessa": true}
 - overlay_x / overlay_y: posição do canto da janela na tela. Sem isso, nasce no canto superior direito.
-- overlay_tam: tamanho do quadrado em pixels (padrão 260).
+- overlay_tam: tamanho do quadrado em pixels (padrão 300; até a v0.6.37 era 260).
 - overlay_zoom: quanto aproxima o mapa (padrão 0.22; maior = mais perto).
 - overlay_raio: até que distância (em metros do jogo) mostrar colecionáveis (padrão 300).
 - overlay_clique_atravessa: coloque false para em vez disso poder arrastar a janela com o botão esquerdo e descobrir a posição certa (ela aparece no console do minimapa) — depois é só copiar para overlay_x/overlay_y e voltar o valor para true.
@@ -190,3 +190,12 @@ v0.6.37 — IDIOMAS, CABEÇALHO E GPS MAIS SIMPLES
 - GPS: a linha de coordenadas não mostra mais "busca rápida". O campo do executável começa vazio (sem larp.exe), com a instrução, e cresce para caber o nome. Quem já escolheu um executável continua com ele.
 - Avisos do rodapé agora somem: "Procurando…" 2 s depois de achar o jogo, "Desfazer" em 10 s, os demais em 6 s.
 - Rodando da pasta do projeto (com .git), a atualização automática fica desligada para não sobrescrever o código em teste.
+
+v0.6.38 — INSTALADOR EM 3 IDIOMAS, F3 INSTANTÂNEO E BARRA DE TAREFAS
+- Instalador e desinstalador seguem o idioma do Windows (português, inglês ou espanhol; outros idiomas usam inglês). As perguntas aceitam S ou Y.
+- O ZIP traz as instruções nos três idiomas: LEIA-ME.txt, README.txt e LEEME.txt.
+- Minimapa um pouco maior (300 px em vez de 260) e com cantos arredondados.
+- F3 instantâneo: o mapa recebe o aperto na hora (antes podia levar até 3 s) e o minimapa relê os coletados a cada 0,3 s (antes 2 s).
+- Barra de tarefas: a janela aberta usa o ícone do Leonida (não o do Python) e se junta ao atalho fixado. Atalhos antigos são ajustados sozinhos na primeira abertura.
+- GPS mais calmo enquanto o personagem não carrega: a busca completa na memória do jogo (~1 min) não se repete sem parar; espera 1, 2, 4 e no máximo 5 minutos entre tentativas. A busca rápida continua a cada 5 s, então ao entrar na partida a posição aparece logo.
+- Painel do GPS sem números técnicos (MiB lidos, PID, assinaturas): mostra só "Procurando sua posição no jogo…" ou "Aguardando o personagem carregar…".

@@ -31,6 +31,12 @@ def main():
         alvos.append(desktop / 'Leonida Tracker.lnk')
     for a in alvos:
         ok, erro = criar(a)
+        if ok:
+            try:  # mesma identidade da janela: o Windows junta a janela aberta com este atalho
+                import identidade_windows
+                identidade_windows.identidade_atalho(str(a))
+            except Exception as e:
+                print('Atalho sem identidade do Leonida Tracker: ' + repr(e))
         print(('Atalho criado: ' if ok else 'Não foi possível criar o atalho ') + str(a) + ('' if ok else ': ' + erro))
     return 0
 

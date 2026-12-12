@@ -8,7 +8,7 @@ from gps import GPS
 from auto_gps import AutoGPS, normalizar_processo
 from hotkey import Hotkey
 from app_paths import BASE, USER_DATA, WEB, INSTALL, INTERNAL
-VERSION="0.6.37"
+VERSION="0.6.38"
 ROOT=BASE
 DATA=json.loads((ROOT/'data.json').read_text(encoding='utf-8'))
 IDS={p['save_id'] for p in DATA['cards']}
@@ -425,6 +425,12 @@ def abrir_janela(url):
         print('[janela] pywebview indisponivel ('+str(e)+'); abrindo no modo aplicativo do Edge.',flush=True)
         return janela_reserva(url)
     try:
+        # Barra de tarefas: identidade e ícone do Leonida em vez do Python (ver identidade_windows.py).
+        import identidade_windows as idw
+        idw.definir_processo();idw.aplicar_icone('Leonida Tracker',WEB/'leonida.ico');idw.ajustar_atalhos_em_segundo_plano(INSTALL)
+    except Exception as e:
+        print('[janela] identidade do Windows: '+repr(e),flush=True)
+    try:
         webview.create_window('Leonida Tracker',url,width=1440,height=900,min_size=(900,600),background_color='#0f1622',text_select=True)
         # private_mode=False + storage_path: categorias escolhidas e preferencias continuam entre aberturas.
         webview.start(private_mode=False,storage_path=str(USER_DATA/'janela'),icon=str(WEB/'leonida.ico'))
@@ -466,6 +472,11 @@ def main():
         def do_GET(self):
             if self.headers.get('Host') not in {f'127.0.0.1:{args.port}',f'localhost:{args.port}'}:self.send_error(403);return
             if self.path=='/api/state': ULTIMA_PAGINA[0]=time.time(); content=json.dumps({**w.poll(),'version':VERSION,'hotkey':hk.poll()},ensure_ascii=False).encode();mime='application/json; charset=utf-8'
+            elif self.path.startswith('/api/tecla?depois='):
+                # Fica esperando o proximo aperto da tecla de coleta (ate 20 s) e responde na hora.
+                try:depois=int(self.path.split('=',1)[1])
+                except ValueError:self.send_error(400);return
+                content=json.dumps(hk.esperar(depois),ensure_ascii=False).encode();mime='application/json; charset=utf-8'
             elif TILE_RE.match(self.path):
                 style,z,_,y,x=TILE_RE.match(self.path).groups();z=int(z)
                 if int(x)>=4*2**z or int(y)>=4*2**z:self.send_error(404);return
